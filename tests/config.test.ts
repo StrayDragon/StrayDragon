@@ -1,0 +1,144 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import {
+  ConfigValidationError,
+  getVisibleProjectRepos,
+  loadProfileConfig,
+  parseProfileYaml,
+} from "../src/config/load.ts";
+import { UNPUBLISHED_COMMENTED_REPOS } from "./fixtures.ts";
+
+const defaultYaml = readFileSync("data/profile.yml", "utf8");
+
+describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
+  test("default data/profile.yml passes strict validation with exactly 32 public projects & 5 categories", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    expect(cfg.version).toBe(1);
+    expect(cfg.featured.items).toHaveLength(6);
+    expect(cfg.more_projects.categories).toHaveLength(5);
+
+    const visible = getVisibleProjectRepos(cfg);
+    expect(visible).toHaveLength(32);
+    expect(new Set(visible).size).toBe(32);
+
+    for (const privateRepo of UNPUBLISHED_COMMENTED_REPOS) {
+      expect(visible).not.toContain(privateRepo);
+      expect(defaultYaml).not.toContain(privateRepo);
+    }
+
+    expect(defaultYaml).not.toContain("https://straydragon.github.io");
+    expect(defaultYaml).not.toContain("Beijing");
+    expect(defaultYaml).not.toContain("L8ng");
+    expect(defaultYaml).not.toContain("StrayDragon/");
+  });
+
+  test("rejects unknown fields with exact field path (AC-13 / AC-21)", () => {
+    const withUnknown = `${defaultYaml}\nusername: StrayDragon\n`;
+    expect(() => parseProfileYaml(withUnknown)).toThrow(ConfigValidationError);
+
+    const withNestedUnknown = defaultYaml.replace(
+      'motto: "Stay hungry, stay foolish"',
+      'motto: "Stay hungry, stay foolish"\n  display_name: "L8ng"',
+    );
+    try {
+      parseProfileYaml(withNestedUnknown);
+      throw new Error("should have failed");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ConfigValidationError);
+      expect((err as ConfigValidationError).message).toContain("header");
+    }
+  });
+
+  test("rejects owner/repo prefix or full URL in project repo fields (AC-13 / AC-21)", () => {
+    const withOwnerPrefix = defaultYaml.replace('repo: "xylitol"', 'repo: "StrayDragon/xylitol"');
+    expect(() => parseProfileYaml(withOwnerPrefix)).toThrow(ConfigValidationError);
+
+    const withUrl = defaultYaml.replace(
+      'repo: "awesome-stars"',
+      'repo: "https://github.com/StrayDragon/awesome-stars"',
+    );
+    expect(() => parseProfileYaml(withUrl)).toThrow(ConfigValidationError);
+  });
+
+  test("rejects duplicate repos across featured and more_projects", () => {
+    const dup = defaultYaml.replace('- "lspz"', '- "xylitol"');
+    expect(() => parseProfileYaml(dup)).toThrow(ConfigValidationError);
+  });
+
+  test("rejects invalid email and unsupported version", () => {
+    const badEmail = defaultYaml.replace(
+      'address: "straydragonl@foxmail.com"',
+      'address: "not-an-email"',
+    );
+    expect(() => parseProfileYaml(badEmail)).toThrow(ConfigValidationError);
+
+    const badVersion = defaultYaml.replace("version: 1", "version: 2");
+    expect(() => parseProfileYaml(badVersion)).toThrow(ConfigValidationError);
+  });
+
+  test("rejects auto.languages.show or auto.recent_repos.show when sections.year is false", () => {
+    const conflict = defaultYaml
+      .replace("  year: true", "  year: false")
+      .replace("    show: false", "    show: true");
+    expect(() => parseProfileYaml(conflict)).toThrow(ConfigValidationError);
+  });
+
+  test("rejects invalid ignore date, reversed range, or non-positive threshold", () => {
+    const badRange = defaultYaml.replace('to: "2026-07-18"', 'to: "2026-07-10"');
+    expect(() => parseProfileYaml(badRange)).toThrow(ConfigValidationError);
+
+    const badThreshold = defaultYaml.replace(
+      "  thresholds: []",
+      "  thresholds:\n    - unit: day\n      gt: 0",
+    );
+    expect(() => parseProfileYaml(badThreshold)).toThrow(ConfigValidationError);
+  });
+
+  test("allows documented optional defaults (omitted ignore / languages / recent_repos)", () => {
+    const minimal = [
+      "version: 1",
+      "header:",
+      '  tagline_zh: "测试中文"',
+      '  tagline_en: "Test EN"',
+      '  motto: "Stay curious"',
+      "links:",
+      "  blog:",
+      '    label: "Blog"',
+      "  email:",
+      '    label: "Email"',
+      '    address: "a@example.com"',
+      "  awesome_stars:",
+      '    label: "Stars"',
+      '    repo: "awesome-stars"',
+      "labels:",
+      '  featured: "Featured"',
+      '  more_projects: "More"',
+      '  year: "Year"',
+      "sections:",
+      "  featured: false",
+      "  more_projects: false",
+      "  year: false",
+      "featured:",
+      "  show_stars: false",
+      "  items: []",
+      "more_projects:",
+      "  categories: []",
+      "auto:",
+      "  contributions:",
+      "    window: last_53_weeks",
+      "    week_start: sunday",
+      "    timezone: Asia/Shanghai",
+      "art:",
+      "  header_scene: { enabled: false }",
+      "  header_underline: { enabled: false }",
+      "  divider: { enabled: false }",
+      "  footer_landscape: { enabled: false }",
+      "  footer_mascot: { enabled: false }",
+      "  signature: { enabled: false }",
+    ].join("\n");
+    const parsed = parseProfileYaml(minimal);
+    expect(parsed.ignore.enabled).toBe(false);
+    expect(parsed.auto.languages.show).toBe(false);
+    expect(parsed.auto.recent_repos.show).toBe(false);
+  });
+});

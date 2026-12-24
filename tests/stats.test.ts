@@ -1,0 +1,236 @@
+import { describe, expect, test } from "bun:test";
+import { loadProfileConfig } from "../src/config/load.ts";
+import { computeContributionStats, StatsError } from "../src/stats/ignore.ts";
+import { computeRepositoryStats } from "../src/stats/repositories.ts";
+import type { RawContributionsFile } from "../src/stats/types.ts";
+import { makeBaselineContributionsFixture, makeFixtureRepositories } from "./fixtures.ts";
+
+describe("Contribution ignore engine (AC-10, AC-11, AC-12)", () => {
+  test("AC-10: disabled or empty ignore returns raw 19,991 total and 1,613 peak week unchanged", () => {
+    const raw = makeBaselineContributionsFixture();
+    const stats = computeContributionStats(raw, {
+      enabled: false,
+      dates: [],
+      ranges: [{ from: "2026-07-12", to: "2026-07-18" }],
+      repositories: [],
+      thresholds: [],
+      show_note: false,
+    });
+
+    expect(stats.rawTotal).toBe(19_991);
+    expect(stats.total).toBe(19_991);
+    expect(stats.excludedTotal).toBe(0);
+    expect(stats.hasExclusions).toBe(false);
+    expect(stats.peakWeek?.startDate).toBe("2026-07-12");
+    expect(stats.peakWeek?.total).toBe(1_613);
+    expect(stats.yMax).toBeGreaterThanOrEqual(1_613);
+  });
+
+  test("AC-11: default YAML rule (2026-07-12..2026-07-18) yields 18,378, new peak week, and lower yMax", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    const raw = makeBaselineContributionsFixture();
+    const rawBefore = JSON.stringify(raw);
+
+    const stats = computeContributionStats(raw, cfg.ignore);
+
+    expect(JSON.stringify(raw)).toBe(rawBefore); // raw is never mutated
+    expect(stats.rawTotal).toBe(19_991);
+    expect(stats.total).toBe(18_378);
+    expect(stats.excludedTotal).toBe(1_613);
+    expect(stats.hasExclusions).toBe(true);
+    expect(stats.peakWeek?.startDate).toBe("2026-03-01");
+    expect(stats.peakWeek?.total).toBe(628);
+    expect(stats.yMax).toBe(700); // recomputed from 628, NOT from raw 1613
+  });
+
+  test("AC-11: overlapping dates & ranges apply as union without double subtraction", () => {
+    const raw = makeBaselineContributionsFixture();
+    const stats = computeContributionStats(raw, {
+      enabled: true,
+      dates: [{ date: "2026-07-12" }, { date: "2026-07-15" }],
+      ranges: [
+        { from: "2026-07-12", to: "2026-07-16" },
+        { from: "2026-07-14", to: "2026-07-18" },
+      ],
+      repositories: [],
+      thresholds: [],
+      show_note: false,
+    });
+    expect(stats.total).toBe(18_378);
+  });
+
+  test("AC-11: day threshold (strictly >) runs before week threshold; incomplete week excluded from week threshold & peak", () => {
+    const raw: RawContributionsFile = {
+      owner: "StrayDragon",
+      source: "fixture",
+      window: {
+        from: "2026-12-06",
+        to: "2026-12-24",
+        timezone: "Asia/Shanghai",
+        weekStart: "sunday",
+      },
+      days: [
+        // Complete week 1 (Sun 12-06 .. Sat 12-12): one huge day (100) + six days of 10 => raw 160
+        { date: "2026-12-06", count: 100, weekday: 0 },
+        { date: "2026-12-07", count: 10, weekday: 1 },
+        { date: "2026-12-08", count: 10, weekday: 2 },
+        { date: "2026-12-09", count: 10, weekday: 3 },
+        { date: "2026-12-10", count: 10, weekday: 4 },
+        { date: "2026-12-11", count: 10, weekday: 5 },
+        { date: "2026-12-12", count: 10, weekday: 6 },
+        // Complete week 2 (Sun 12-13 .. Sat 12-19): seven days of 15 => 105 (strictly > 100 triggers week threshold)
+        { date: "2026-12-13", count: 15, weekday: 0 },
+        { date: "2026-12-14", count: 15, weekday: 1 },
+        { date: "2026-12-15", count: 15, weekday: 2 },
+        { date: "2026-12-16", count: 15, weekday: 3 },
+        { date: "2026-12-17", count: 15, weekday: 4 },
+        { date: "2026-12-18", count: 15, weekday: 5 },
+        { date: "2026-12-19", count: 15, weekday: 6 },
+        // Incomplete trailing week (Sun 12-20 .. Thu 12-24): 5 days of 30 => 150 (> 100, but incomplete!)
+        { date: "2026-12-20", count: 30, weekday: 0 },
+        { date: "2026-12-21", count: 30, weekday: 1 },
+        { date: "2026-12-22", count: 30, weekday: 2 },
+        { date: "2026-12-23", count: 30, weekday: 3 },
+        { date: "2026-12-24", count: 30, weekday: 4 },
+      ],
+    };
+
+    const stats = computeContributionStats(raw, {
+      enabled: true,
+      dates: [],
+      ranges: [],
+      repositories: [],
+      thresholds: [
+        { unit: "day", gt: 50 }, // zeroes 2026-12-06 (100 > 50); week 1 drops to 60 (<= 100, survives!)
+        { unit: "week", gt: 100 }, // zeroes complete week 2 (105 > 100), does NOT touch incomplete week 3 (150)
+      ],
+      show_note: false,
+    });
+
+    expect(stats.weeks[0]?.total).toBe(60);
+    expect(stats.weeks[1]?.total).toBe(0);
+    expect(stats.weeks[1]?.excludedByWeekThreshold).toBe(true);
+    expect(stats.weeks[2]?.complete).toBe(false);
+    expect(stats.weeks[2]?.total).toBe(150);
+    expect(stats.total).toBe(210);
+    // Peak week MUST be from complete weeks only => week 1 (60), NOT incomplete week 3 (150)
+    expect(stats.peakWeek?.startDate).toBe("2026-12-06");
+    expect(stats.peakWeek?.total).toBe(60);
+  });
+
+  test("AC-11: out-of-window date produces warning without failing; all-excluded gives total 0 & minimal yMax", () => {
+    const raw = makeBaselineContributionsFixture();
+    const outStats = computeContributionStats(raw, {
+      enabled: true,
+      dates: [{ date: "2020-01-01" }],
+      ranges: [],
+      repositories: [],
+      thresholds: [],
+      show_note: false,
+    });
+    expect(outStats.warnings.length).toBeGreaterThan(0);
+    expect(outStats.total).toBe(19_991);
+
+    const allZero = computeContributionStats(raw, {
+      enabled: true,
+      dates: [],
+      ranges: [{ from: "2025-12-21", to: "2026-12-24" }],
+      repositories: [],
+      thresholds: [],
+      show_note: false,
+    });
+    expect(allZero.total).toBe(0);
+    expect(allZero.peakWeek).toBeNull();
+    expect(allZero.yMax).toBe(10);
+  });
+
+  test("AC-12: public calendar fails when ignore.repositories is enabled; test adapter subtracts & reconciles", () => {
+    const raw = makeBaselineContributionsFixture();
+    expect(() =>
+      computeContributionStats(raw, {
+        enabled: true,
+        dates: [],
+        ranges: [],
+        repositories: [{ repo: "StrayDragon" }],
+        thresholds: [],
+        show_note: false,
+      }),
+    ).toThrow(StatsError);
+
+    const withAttr: RawContributionsFile = {
+      owner: "StrayDragon",
+      source: "fixture",
+      window: {
+        from: "2026-12-20",
+        to: "2026-12-21",
+        timezone: "Asia/Shanghai",
+        weekStart: "sunday",
+      },
+      days: [
+        { date: "2026-12-20", count: 10, weekday: 0 },
+        { date: "2026-12-21", count: 5, weekday: 1 },
+      ],
+      repoAttribution: {
+        "2026-12-20": { StrayDragon: 4, xylitol: 6 },
+        "2026-12-21": { xylitol: 5 },
+      },
+    };
+
+    const stats = computeContributionStats(withAttr, {
+      enabled: true,
+      dates: [],
+      ranges: [],
+      repositories: [{ repo: "StrayDragon" }],
+      thresholds: [],
+      show_note: false,
+    });
+    expect(stats.total).toBe(11);
+    expect(stats.excludedTotal).toBe(4);
+
+    // Mismatched reconciliation must fail without partial application
+    const brokenAttr: RawContributionsFile = {
+      ...withAttr,
+      repoAttribution: {
+        "2026-12-20": { StrayDragon: 99 },
+      },
+    };
+    expect(() =>
+      computeContributionStats(brokenAttr, {
+        enabled: true,
+        dates: [],
+        ranges: [],
+        repositories: [{ repo: "StrayDragon" }],
+        thresholds: [],
+        show_note: false,
+      }),
+    ).toThrow(StatsError);
+  });
+});
+
+describe("Repository stats & AC-02 hiding public repos", () => {
+  test("AC-02: removing a repo from YAML excludes it from featured, more, languages, and recent repos", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    const rawRepos = makeFixtureRepositories();
+
+    // Hide "xylitol" from featured and enable languages + recent_repos
+    const modifiedCfg = {
+      ...cfg,
+      featured: {
+        ...cfg.featured,
+        items: cfg.featured.items.filter((i) => i.repo !== "xylitol"),
+      },
+      auto: {
+        ...cfg.auto,
+        languages: { show: true, limit: 3 },
+        recent_repos: { show: true, limit: 5 },
+      },
+    };
+
+    const stats = computeRepositoryStats(rawRepos, modifiedCfg, "StrayDragon");
+    expect(stats.featured.some((i) => i.repo === "xylitol")).toBe(false);
+    expect(stats.recentRepos.some((r) => r.repo === "xylitol")).toBe(false);
+    // Archived repo (dify-openapi) must be excluded from recentRepos
+    expect(stats.recentRepos.some((r) => r.repo === "dify-openapi")).toBe(false);
+    expect(stats.languages.length).toBeGreaterThan(0);
+  });
+});
