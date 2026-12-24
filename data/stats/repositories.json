@@ -1,0 +1,186 @@
+{
+  "owner": "StrayDragon",
+  "featured": [
+    {
+      "repo": "xylitol",
+      "url": "https://github.com/StrayDragon/xylitol",
+      "description": "个人 coding agent：TUI 与后台 host 双形态，支持 MCP、工具调用与多会话",
+      "stars": 2,
+      "showStars": true
+    },
+    {
+      "repo": "llman-sdd",
+      "url": "https://github.com/StrayDragon/llman-sdd",
+      "description": "Spec 驱动开发工作流 CLI，把需求写成规格、按规格逐步落地",
+      "stars": 1,
+      "showStars": true
+    },
+    {
+      "repo": "llman",
+      "url": "https://github.com/StrayDragon/llman",
+      "description": "AI 编码工作流 CLI，统一管理提示词与技能，并同步到各 AI 工具",
+      "stars": 2,
+      "showStars": true
+    },
+    {
+      "repo": "crystalith",
+      "url": "https://github.com/StrayDragon/crystalith",
+      "description": "本地优先的笔记研究与提炼应用，基于 RAG 离线可用",
+      "stars": 3,
+      "showStars": true
+    },
+    {
+      "repo": "scalim",
+      "url": "https://github.com/StrayDragon/scalim",
+      "description": "极致省内存的数据流编排框架",
+      "stars": 3,
+      "showStars": true
+    },
+    {
+      "repo": "lush-collections",
+      "url": "https://github.com/StrayDragon/lush-collections",
+      "description": "小而独立的工具包合集，集中维护、独立发布（共 11 包）",
+      "stars": 1,
+      "showStars": true
+    }
+  ],
+  "moreProjects": [
+    {
+      "title": "AI Agent / LLM 工具链",
+      "slug": "ai-agent-llm-工具链",
+      "repos": [
+        {
+          "repo": "lspz",
+          "url": "https://github.com/StrayDragon/lspz"
+        },
+        {
+          "repo": "dapz",
+          "url": "https://github.com/StrayDragon/dapz"
+        },
+        {
+          "repo": "vibe-kanban",
+          "url": "https://github.com/StrayDragon/vibe-kanban"
+        },
+        {
+          "repo": "rivu",
+          "url": "https://github.com/StrayDragon/rivu"
+        },
+        {
+          "repo": "wisp-hand",
+          "url": "https://github.com/StrayDragon/wisp-hand"
+        },
+        {
+          "repo": "dify-openapi",
+          "url": "https://github.com/StrayDragon/dify-openapi"
+        }
+      ]
+    },
+    {
+      "title": "数据与后端工具",
+      "slug": "数据与后端工具",
+      "repos": [
+        {
+          "repo": "oapi-sdk-python-compact",
+          "url": "https://github.com/StrayDragon/oapi-sdk-python-compact"
+        },
+        {
+          "repo": "flask-x-openapi-schema",
+          "url": "https://github.com/StrayDragon/flask-x-openapi-schema"
+        }
+      ]
+    },
+    {
+      "title": "编辑器 / IDE 插件",
+      "slug": "编辑器-ide-插件",
+      "repos": [
+        {
+          "repo": "vscode-bdd-feature",
+          "url": "https://github.com/StrayDragon/vscode-bdd-feature"
+        },
+        {
+          "repo": "vscode-xlens",
+          "url": "https://github.com/StrayDragon/vscode-xlens"
+        },
+        {
+          "repo": "vscode-merfolk",
+          "url": "https://github.com/StrayDragon/vscode-merfolk"
+        },
+        {
+          "repo": "merfolk-editor",
+          "url": "https://github.com/StrayDragon/merfolk-editor"
+        },
+        {
+          "repo": "vscode-lightcode",
+          "url": "https://github.com/StrayDragon/vscode-lightcode"
+        },
+        {
+          "repo": "vscode-nice-jinja2",
+          "url": "https://github.com/StrayDragon/vscode-nice-jinja2"
+        },
+        {
+          "repo": "sqlsugar",
+          "url": "https://github.com/StrayDragon/sqlsugar"
+        },
+        {
+          "repo": "Mine0Vim",
+          "url": "https://github.com/StrayDragon/Mine0Vim"
+        }
+      ]
+    },
+    {
+      "title": "Obsidian / 知识工作流",
+      "slug": "obsidian-知识工作流",
+      "repos": [
+        {
+          "repo": "obsidian-zk",
+          "url": "https://github.com/StrayDragon/obsidian-zk"
+        },
+        {
+          "repo": "obsidian-mynb",
+          "url": "https://github.com/StrayDragon/obsidian-mynb"
+        }
+      ]
+    },
+    {
+      "title": "其他",
+      "slug": "其他",
+      "repos": [
+        {
+          "repo": "godot-api-docgen",
+          "url": "https://github.com/StrayDragon/godot-api-docgen"
+        },
+        {
+          "repo": "godot-csharp-api-doc",
+          "url": "https://github.com/StrayDragon/godot-csharp-api-doc"
+        },
+        {
+          "repo": "bookxnote-local-ocr",
+          "url": "https://github.com/StrayDragon/bookxnote-local-ocr"
+        },
+        {
+          "repo": "swf-extractor",
+          "url": "https://github.com/StrayDragon/swf-extractor"
+        },
+        {
+          "repo": "jupyter-dockernels",
+          "url": "https://github.com/StrayDragon/jupyter-dockernels"
+        },
+        {
+          "repo": "jupyter-x-db",
+          "url": "https://github.com/StrayDragon/jupyter-x-db"
+        },
+        {
+          "repo": "glitchtip-aio",
+          "url": "https://github.com/StrayDragon/glitchtip-aio"
+        },
+        {
+          "repo": "glitchtip-webhook-relay",
+          "url": "https://github.com/StrayDragon/glitchtip-webhook-relay"
+        }
+      ]
+    }
+  ],
+  "languages": [],
+  "recentRepos": [],
+  "warnings": []
+}
