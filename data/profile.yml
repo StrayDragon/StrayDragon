@@ -1,0 +1,126 @@
+version: 1
+
+# ---------- 定制内容 ----------
+# 页头大字取仓库所有者登录名；显示名、地点、bio、博客 URL 取公开 Profile。
+# 项目只写仓库名；所有者由 Actions 上下文补齐；显示名取仓库名。
+header:
+  tagline_zh: "后端 / AI Agent 工程师 —— Python、Rust 与 LLM 工具"
+  tagline_en: "A backend / AI Agent engineer — Python, Rust, and LLM tooling"
+  motto: "Stay hungry, stay foolish"
+
+links:
+  blog:
+    label: "博客"
+  email:
+    label: "邮箱"
+    address: "straydragonl@foxmail.com"
+  awesome_stars:
+    label: "awesome-stars"
+    repo: "awesome-stars"
+
+labels:
+  featured: "一些作品"
+  more_projects: "更多项目"
+  year: "这一年"
+
+sections:
+  featured: true
+  more_projects: true
+  year: true
+
+featured:
+  show_stars: true
+  items:
+    - repo: "xylitol"
+      description: "个人 coding agent：TUI 与后台 host 双形态，支持 MCP、工具调用与多会话"
+    - repo: "llman-sdd"
+      description: "Spec 驱动开发工作流 CLI，把需求写成规格、按规格逐步落地"
+    - repo: "llman"
+      description: "AI 编码工作流 CLI，统一管理提示词与技能，并同步到各 AI 工具"
+    - repo: "crystalith"
+      description: "本地优先的笔记研究与提炼应用，基于 RAG 离线可用"
+    - repo: "scalim"
+      description: "极致省内存的数据流编排框架"
+    - repo: "lush-collections"
+      description: "小而独立的工具包合集，集中维护、独立发布（共 11 包）"
+
+more_projects:
+  categories:
+    - title: "AI Agent / LLM 工具链"
+      repos:
+        - "lspz"
+        - "dapz"
+        - "vibe-kanban"
+        - "rivu"
+        - "wisp-hand"
+        - "dify-openapi"
+    - title: "数据与后端工具"
+      repos:
+        - "oapi-sdk-python-compact"
+        - "flask-x-openapi-schema"
+    - title: "编辑器 / IDE 插件"
+      repos:
+        - "vscode-bdd-feature"
+        - "vscode-xlens"
+        - "vscode-merfolk"
+        - "merfolk-editor"
+        - "vscode-lightcode"
+        - "vscode-nice-jinja2"
+        - "sqlsugar"
+        - "Mine0Vim"
+    - title: "Obsidian / 知识工作流"
+      repos:
+        - "obsidian-zk"
+        - "obsidian-mynb"
+    - title: "其他"
+      repos:
+        - "godot-api-docgen"
+        - "godot-csharp-api-doc"
+        - "bookxnote-local-ocr"
+        - "swf-extractor"
+        - "jupyter-dockernels"
+        - "jupyter-x-db"
+        - "glitchtip-aio"
+        - "glitchtip-webhook-relay"
+
+# ---------- 自动数据口径 ----------
+auto:
+  contributions:
+    window: last_53_weeks
+    week_start: sunday
+    timezone: Asia/Shanghai
+  languages:
+    # 默认关闭，保持草稿页序；打开后作为“这一年”块内副信息
+    show: false
+    limit: 3
+  recent_repos:
+    # 默认关闭；只在 YAML 可见项目中计算，不自动发现仓库
+    show: false
+    limit: 3
+
+# ---------- 统计修正 ----------
+ignore:
+  enabled: true
+  dates: []
+  ranges:
+    - from: "2026-07-12"
+      to: "2026-07-18"
+      reason: "排除该异常高峰周"
+  repositories: []
+  thresholds: []
+  show_note: false
+
+# ---------- 艺术插槽 ----------
+art:
+  header_scene:
+    enabled: true
+  header_underline:
+    enabled: true
+  divider:
+    enabled: true
+  footer_landscape:
+    enabled: true
+  footer_mascot:
+    enabled: true
+  signature:
+    enabled: false

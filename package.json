@@ -1,0 +1,33 @@
+{
+  "name": "straydragon-profile-readme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "validate": "bun run src/cli.ts validate",
+    "fetch": "bun run src/cli.ts fetch",
+    "compute": "bun run src/cli.ts compute",
+    "render": "bun run src/cli.ts render",
+    "build": "bun run src/cli.ts build",
+    "recompute": "bun run src/cli.ts build --offline",
+    "pin": "bun run src/cli.ts pin",
+    "check-diff": "bun run src/cli.ts check-diff",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "bun run lint && bun run typecheck && bun test"
+  },
+  "dependencies": {
+    "@octokit/graphql": "^9.0.0",
+    "fast-xml-parser": "^5.0.0",
+    "harfbuzzjs": "^0.4.6",
+    "zod": "^4.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.0",
+    "@types/bun": "latest",
+    "typescript": "^7.0.0"
+  }
+}
