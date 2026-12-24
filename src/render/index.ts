@@ -60,7 +60,7 @@ export function renderAllBlocks(params: {
     assets,
     warnings: [...warnings].sort(),
     artState: {
-      headerSceneEnabled: params.config.art.header_scene.enabled,
+      headerSceneEnabled: headerScene.hasScene,
       headerScenePlaceholder: headerScene.isPlaceholder,
       footerVisualEnabled: footer.hasVisual,
       footerVisualPlaceholder: footer.visualIsPlaceholder,

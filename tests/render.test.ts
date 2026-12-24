@@ -108,14 +108,37 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
 
     validateReadmeOutput(readme, run1.assets, "StrayDragon", "StrayDragon", testSha);
 
-    // GitHub-compatible theme fragments (#gh-dark-mode-only / #gh-light-mode-only) + responsive <= 600px
-    expect(readme).toContain("#gh-dark-mode-only");
-    expect(readme).toContain("#gh-light-mode-only");
-    expect(readme).toContain('media="(max-width: 600px)"');
+    // Single <picture> per unit: 4-layer responsive & 2-layer paired, zero #gh-*-mode-only fragments
+    expect(readme).not.toContain("#gh-dark-mode-only");
+    expect(readme).not.toContain("#gh-light-mode-only");
+    expect(readme).toContain('media="(max-width: 600px) and (prefers-color-scheme: dark)"');
+    expect(readme).toContain('media="(max-width: 600px) and (prefers-color-scheme: light)"');
+    expect(readme).toContain('media="(prefers-color-scheme: dark)"');
     // Single-line clickable project links (GFM preserves <a> around single-line <picture>)
     expect(readme).toContain('<a href="https://github.com/StrayDragon/xylitol"><picture>');
+    // Non-responsive 2-layer <picture> for chips/pills (no max-width media query)
+    expect(readme).toMatch(
+      /<a href="https:\/\/github\.com\/StrayDragon\/[^"]+"><picture><source media="\(prefers-color-scheme: dark\)" srcset="[^"]+\/chip-[^"]+\/dark\.svg"><img src="[^"]+\/chip-[^"]+\/light\.svg" alt="[^"]+"><\/picture><\/a>/,
+    );
     expect(readme).toContain("由配置文件自动生成");
     expect(readme).not.toContain("github-metrics.svg");
+
+    // Auto-hide placeholder-only art slot blocks when assets/art has no real SVGs
+    expect(run1.artState.headerSceneEnabled).toBe(false);
+    expect(run1.artState.footerVisualEnabled).toBe(false);
+    expect(run1.artState.signatureEnabled).toBe(false);
+    expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/header-scene/"))).toBe(
+      false,
+    );
+    expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/footer/visual/"))).toBe(
+      false,
+    );
+    expect(
+      run1.assets.some((a) => a.relPath.startsWith("assets/generated/footer/signature/")),
+    ).toBe(false);
+    expect(readme).not.toContain("assets/generated/header-scene/");
+    expect(readme).not.toContain("assets/generated/footer/visual/");
+    expect(readme).not.toContain("assets/generated/footer/signature/");
 
     // AC-14: show_note is false by default -> no exclusion wording in README alt
     expect(readme).not.toContain("已排除部分统计");

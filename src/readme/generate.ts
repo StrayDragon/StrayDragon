@@ -31,8 +31,8 @@ function rawAssetUrl(owner: string, repo: string, sha: string, relPath: string):
 }
 
 /**
- * Renders a responsive (wide + narrow <= 600px) themed unit using GitHub's CSS-driven
- * #gh-dark-mode-only / #gh-light-mode-only fragments paired with <picture><source media="(max-width: 600px)">.
+ * Renders a responsive (wide + narrow <= 600px) themed unit as a single 4-layer <picture>
+ * (narrow-dark -> narrow-light -> wide-dark -> wide-light fallback) per PRD section 8.
  * Always emitted on ONE single line (zero internal newlines) so GFM never splits outer <a> links.
  */
 function renderResponsiveUnit(
@@ -46,23 +46,23 @@ function renderResponsiveUnit(
   const bp = LAYOUT.breakpointMaxWidth;
   const escapedAlt = escapeXml(alt);
   const nd = rawAssetUrl(owner, repo, sha, `${unitDir}/narrow-dark.svg`);
-  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg#gh-dark-mode-only`);
   const nl = rawAssetUrl(owner, repo, sha, `${unitDir}/narrow-light.svg`);
-  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg#gh-light-mode-only`);
+  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg`);
+  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg`);
 
-  const darkPic = `<picture><source media="(max-width: ${bp}px)" srcset="${nd}"><img src="${d}" alt="${escapedAlt}" width="100%"></picture>`;
-  const lightPic = `<picture><source media="(max-width: ${bp}px)" srcset="${nl}"><img src="${l}" alt="${escapedAlt}" width="100%"></picture>`;
+  const pic = `<picture><source media="(max-width: ${bp}px) and (prefers-color-scheme: dark)" srcset="${nd}"><source media="(max-width: ${bp}px) and (prefers-color-scheme: light)" srcset="${nl}"><source media="(prefers-color-scheme: dark)" srcset="${d}"><img src="${l}" alt="${escapedAlt}" width="100%"></picture>`;
 
   if (href) {
     const escapedHref = escapeXml(href);
-    return `<a href="${escapedHref}">${darkPic}</a><a href="${escapedHref}">${lightPic}</a>`;
+    return `<a href="${escapedHref}">${pic}</a>`;
   }
-  return `${darkPic}${lightPic}`;
+  return pic;
 }
 
 /**
  * Renders a non-responsive paired dark/light unit (pills, chips, category headings, signature)
- * on ONE single line with zero internal whitespace so inline links never show blue underline dots.
+ * as a single 2-layer <picture> on ONE single line with zero internal whitespace so inline links
+ * never show blue underline dots.
  */
 function renderPairedUnit(
   owner: string,
@@ -73,17 +73,16 @@ function renderPairedUnit(
   href?: string,
 ): string {
   const escapedAlt = escapeXml(alt);
-  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg#gh-dark-mode-only`);
-  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg#gh-light-mode-only`);
+  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg`);
+  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg`);
 
-  const darkImg = `<img src="${d}" alt="${escapedAlt}">`;
-  const lightImg = `<img src="${l}" alt="${escapedAlt}">`;
+  const pic = `<picture><source media="(prefers-color-scheme: dark)" srcset="${d}"><img src="${l}" alt="${escapedAlt}"></picture>`;
 
   if (href) {
     const escapedHref = escapeXml(href);
-    return `<a href="${escapedHref}">${darkImg}</a><a href="${escapedHref}">${lightImg}</a>`;
+    return `<a href="${escapedHref}">${pic}</a>`;
   }
-  return `${darkImg}${lightImg}`;
+  return pic;
 }
 
 function buildHeaderAlt(config: ProfileConfig, profile: RawProfileData): string {
@@ -299,10 +298,9 @@ export function validateReadmeOutput(
   }
 
   for (const m of imgSrcMatches) {
-    const rawUrl = m[1] ?? "";
-    const url = rawUrl.replace(/#gh-(?:dark|light)-mode-only$/, "");
+    const url = m[1] ?? "";
     if (!url.startsWith(prefix)) {
-      throw new ReadmeError(`[readme] 图片地址未绑定到预期提交号前缀: ${rawUrl}`);
+      throw new ReadmeError(`[readme] 图片地址未绑定到预期提交号前缀: ${url}`);
     }
     const relPath = url.slice(prefix.length);
     if (!assetSet.has(relPath)) {
