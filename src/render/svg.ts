@@ -6,6 +6,12 @@ export function r2(n: number): string {
   return String(rounded);
 }
 
+export function r6(n: number): string {
+  const rounded = Math.round(n * 1_000_000) / 1_000_000;
+  if (Object.is(rounded, -0)) return "0";
+  return String(rounded);
+}
+
 export function escapeXml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -19,6 +25,7 @@ export class SvgDocument {
   readonly width: number;
   readonly height: number;
   private readonly defs: Map<string, string> = new Map();
+  private readonly styles: string[] = [];
   private readonly elements: string[] = [];
 
   constructor(width: number, height: number) {
@@ -29,6 +36,17 @@ export class SvgDocument {
   addDef(id: string, markup: string): void {
     if (!this.defs.has(id)) {
       this.defs.set(id, markup);
+    }
+  }
+
+  /**
+   * Appends deterministic internal CSS rules (e.g. pure-CSS @keyframes animations).
+   * Never uses prefers-color-scheme or external resources; automatically honors prefers-reduced-motion.
+   */
+  addStyle(css: string): void {
+    const trimmed = css.trim();
+    if (trimmed.length > 0 && !this.styles.includes(trimmed)) {
+      this.styles.push(trimmed);
     }
   }
 
@@ -56,14 +74,17 @@ export class SvgDocument {
   }
 
   toString(): string {
-    // Sort defs deterministically by id
     const sortedDefs = [...this.defs.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([, markup]) => markup);
 
     const defsBlock = sortedDefs.length > 0 ? `<defs>${sortedDefs.join("")}</defs>` : "";
+    const styleBlock =
+      this.styles.length > 0
+        ? `<style>${this.styles.join("")}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;opacity:1!important;stroke-dashoffset:0!important;}}</style>`
+        : "";
     const w = r2(this.width);
     const h = r2(this.height);
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">${defsBlock}${this.elements.join("")}</svg>\n`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">${defsBlock}${styleBlock}${this.elements.join("")}</svg>\n`;
   }
 }

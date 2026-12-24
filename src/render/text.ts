@@ -1,5 +1,5 @@
 import type { FontRegistry, FontRole } from "./fonts.ts";
-import { r2, type SvgDocument } from "./svg.ts";
+import { r2, r6, type SvgDocument } from "./svg.ts";
 
 export interface DrawTextOptions {
   text: string;
@@ -9,11 +9,13 @@ export interface DrawTextOptions {
   y: number; // baseline y
   fill: string;
   align?: "left" | "center" | "right";
+  className?: string;
   contextLabel: string;
 }
 
 /**
  * Renders text as pure vector paths using <defs> + <use> glyph reuse (zero <text> elements).
+ * Uses 6-decimal precision on scale (fontSize / upem) so small font sizes never distort.
  */
 export function drawText(doc: SvgDocument, fonts: FontRegistry, opts: DrawTextOptions): number {
   const run = fonts.shape(opts.text, opts.role, opts.fontSize, opts.contextLabel);
@@ -36,20 +38,21 @@ export function drawText(doc: SvgDocument, fonts: FontRegistry, opts: DrawTextOp
       const gx = cursorX + glyph.xOffset;
       const gy = opts.y - glyph.yOffset;
       uses.push(
-        `<use href="#${defId}" transform="translate(${r2(gx)},${r2(gy)}) scale(${r2(scale)},${r2(-scale)})"/>`,
+        `<use href="#${defId}" transform="translate(${r2(gx)},${r2(gy)}) scale(${r6(scale)},${r6(-scale)})"/>`,
       );
     }
     cursorX += glyph.xAdvance;
   }
 
   if (uses.length > 0) {
-    doc.add(`<g fill="${opts.fill}">${uses.join("")}</g>`);
+    const cls = opts.className ? ` class="${opts.className}"` : "";
+    doc.add(`<g${cls} fill="${opts.fill}">${uses.join("")}</g>`);
   }
 
   return run.widthPx;
 }
 
-const CJK_OR_PUNCT_REGEX = /[　-〿぀-ヿ㐀-䶿一-鿿＀-￯—…·]/;
+const CJK_OR_PUNCT_REGEX = /[\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uFF00-\uFFEF—…·]/;
 
 function tokenizeForWrap(text: string): string[] {
   const tokens: string[] = [];
@@ -113,7 +116,6 @@ export function wrapText(
 
     if (token === " ") continue;
 
-    // If a single token is wider than maxWidth, break by character
     if (fonts.measureWidth(token, role, fontSize, contextLabel) > maxWidth) {
       let piece = "";
       for (const ch of token) {

@@ -30,49 +30,60 @@ function rawAssetUrl(owner: string, repo: string, sha: string, relPath: string):
   return `https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${relPath}`;
 }
 
-function renderResponsivePicture(
+/**
+ * Renders a responsive (wide + narrow <= 600px) themed unit using GitHub's CSS-driven
+ * #gh-dark-mode-only / #gh-light-mode-only fragments paired with <picture><source media="(max-width: 600px)">.
+ * Always emitted on ONE single line (zero internal newlines) so GFM never splits outer <a> links.
+ */
+function renderResponsiveUnit(
   owner: string,
   repo: string,
   sha: string,
   unitDir: string,
   alt: string,
+  href?: string,
 ): string {
   const bp = LAYOUT.breakpointMaxWidth;
+  const escapedAlt = escapeXml(alt);
   const nd = rawAssetUrl(owner, repo, sha, `${unitDir}/narrow-dark.svg`);
+  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg#gh-dark-mode-only`);
   const nl = rawAssetUrl(owner, repo, sha, `${unitDir}/narrow-light.svg`);
-  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg`);
-  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg`);
+  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg#gh-light-mode-only`);
 
-  return [
-    "<picture>",
-    `  <source media="(max-width: ${bp}px) and (prefers-color-scheme: dark)" srcset="${nd}">`,
-    `  <source media="(max-width: ${bp}px) and (prefers-color-scheme: light)" srcset="${nl}">`,
-    `  <source media="(prefers-color-scheme: dark)" srcset="${d}">`,
-    `  <img src="${l}" alt="${escapeXml(alt)}" width="100%">`,
-    "</picture>",
-  ].join("\n");
+  const darkPic = `<picture><source media="(max-width: ${bp}px)" srcset="${nd}"><img src="${d}" alt="${escapedAlt}" width="100%"></picture>`;
+  const lightPic = `<picture><source media="(max-width: ${bp}px)" srcset="${nl}"><img src="${l}" alt="${escapedAlt}" width="100%"></picture>`;
+
+  if (href) {
+    const escapedHref = escapeXml(href);
+    return `<a href="${escapedHref}">${darkPic}</a><a href="${escapedHref}">${lightPic}</a>`;
+  }
+  return `${darkPic}${lightPic}`;
 }
 
-function renderPairedPicture(
+/**
+ * Renders a non-responsive paired dark/light unit (pills, chips, category headings, signature)
+ * on ONE single line with zero internal whitespace so inline links never show blue underline dots.
+ */
+function renderPairedUnit(
   owner: string,
   repo: string,
   sha: string,
   unitDir: string,
   alt: string,
+  href?: string,
 ): string {
-  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg`);
-  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg`);
+  const escapedAlt = escapeXml(alt);
+  const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg#gh-dark-mode-only`);
+  const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg#gh-light-mode-only`);
 
-  return [
-    "<picture>",
-    `  <source media="(prefers-color-scheme: dark)" srcset="${d}">`,
-    `  <img src="${l}" alt="${escapeXml(alt)}">`,
-    "</picture>",
-  ].join("\n");
-}
+  const darkImg = `<img src="${d}" alt="${escapedAlt}">`;
+  const lightImg = `<img src="${l}" alt="${escapedAlt}">`;
 
-function wrapLink(href: string, innerHtml: string): string {
-  return `<a href="${escapeXml(href)}">${innerHtml}</a>`;
+  if (href) {
+    const escapedHref = escapeXml(href);
+    return `<a href="${escapedHref}">${darkImg}</a><a href="${escapedHref}">${lightImg}</a>`;
+  }
+  return `${darkImg}${lightImg}`;
 }
 
 function buildHeaderAlt(config: ProfileConfig, profile: RawProfileData): string {
@@ -112,79 +123,65 @@ export function generateReadme(params: GenerateReadmeParams): string {
   blocks.push("<!-- 由配置文件自动生成，请勿手改；如需修改定制内容请编辑 data/profile.yml -->");
   blocks.push('<div align="center">');
 
-  // 1. Header
+  // 1. Header + Optional Header Scene (stitched tightly inside <p> blocks)
   const headerAlt = buildHeaderAlt(config, profile);
-  blocks.push(
-    renderResponsivePicture(owner, repo, imageSha, "assets/generated/header/main", headerAlt),
-  );
-
-  const blogAlt = `${config.links.blog.label}（${profile.blog}）`;
-  blocks.push(
-    `<p>${wrapLink(profile.blog, renderPairedPicture(owner, repo, imageSha, "assets/generated/header/blog-link", blogAlt))}</p>`,
-  );
-
-  // 2. Header Scene (optional via art.header_scene.enabled)
+  const headerRows: string[] = [
+    renderResponsiveUnit(owner, repo, imageSha, "assets/generated/header/main", headerAlt),
+  ];
   if (artState.headerSceneEnabled) {
     const anyPlaceholder =
       artState.headerScenePlaceholder.light || artState.headerScenePlaceholder.dark;
     const sceneAlt = anyPlaceholder
       ? `${profile.login} 页头场景（素材占位）`
       : `${profile.login} 页头场景`;
-    blocks.push(
-      renderResponsivePicture(
-        owner,
-        repo,
-        imageSha,
-        "assets/generated/header-scene/scene",
-        sceneAlt,
-      ),
+    headerRows.push(
+      renderResponsiveUnit(owner, repo, imageSha, "assets/generated/header-scene/scene", sceneAlt),
     );
   }
+  blocks.push(`<p>${headerRows.join("<br>\n")}</p>`);
 
-  // 3. Featured
+  const blogAlt = `${config.links.blog.label}（${profile.blog}）`;
+  blocks.push(
+    `<p>${renderPairedUnit(owner, repo, imageSha, "assets/generated/header/blog-link", blogAlt, profile.blog)}</p>`,
+  );
+
+  // 2. Featured (heading + clickable items stitched seamlessly in a single <p>)
   if (config.sections.featured) {
-    blocks.push(
-      renderResponsivePicture(
+    const featuredRows: string[] = [
+      renderResponsiveUnit(
         owner,
         repo,
         imageSha,
         "assets/generated/featured/heading",
         config.labels.featured,
       ),
-    );
+    ];
 
     for (const item of repoStats.featured) {
       const starPart = item.showStars ? `（${item.stars.toLocaleString("en-US")} stars）` : "";
       const itemAlt = `${item.repo}：${item.description}${starPart}，点击访问仓库`;
-      blocks.push(
-        wrapLink(
+      featuredRows.push(
+        renderResponsiveUnit(
+          owner,
+          repo,
+          imageSha,
+          `assets/generated/featured/item-${item.repo}`,
+          itemAlt,
           item.url,
-          renderResponsivePicture(
-            owner,
-            repo,
-            imageSha,
-            `assets/generated/featured/item-${item.repo}`,
-            itemAlt,
-          ),
         ),
       );
     }
+    blocks.push(`<p>${featuredRows.join("<br>\n")}</p>`);
   }
 
-  // 4. More Projects
+  // 3. More Projects
   if (config.sections.more_projects) {
     blocks.push(
-      renderResponsivePicture(
-        owner,
-        repo,
-        imageSha,
-        "assets/generated/more-projects/heading",
-        config.labels.more_projects,
-      ),
+      `<p>${renderResponsiveUnit(owner, repo, imageSha, "assets/generated/more-projects/heading", config.labels.more_projects)}</p>`,
     );
 
     for (const cat of repoStats.moreProjects) {
-      const catTitlePic = renderPairedPicture(
+      const catTitlePic = renderPairedUnit(
         owner,
         repo,
         imageSha,
@@ -192,79 +189,64 @@ export function generateReadme(params: GenerateReadmeParams): string {
         `分类：${cat.title}`,
       );
       const chipLinks = cat.repos.map((r) =>
-        wrapLink(
+        renderPairedUnit(
+          owner,
+          repo,
+          imageSha,
+          `assets/generated/more-projects/chip-${r.repo}`,
+          `${r.repo}（点击访问仓库）`,
           r.url,
-          renderPairedPicture(
-            owner,
-            repo,
-            imageSha,
-            `assets/generated/more-projects/chip-${r.repo}`,
-            `${r.repo}（点击访问仓库）`,
-          ),
         ),
       );
-      blocks.push(`<p>${catTitlePic}<br>\n${chipLinks.join(" ")}\n</p>`);
+      blocks.push(`<p>${catTitlePic}<br>\n${chipLinks.join("&nbsp;")}</p>`);
     }
   }
 
-  // 5. Year
+  // 4. Year (heading + chart stitched seamlessly)
   if (config.sections.year && contributionStats) {
-    blocks.push(
-      renderResponsivePicture(
+    const yearAlt = buildYearAlt(config, contributionStats);
+    const yearRows = [
+      renderResponsiveUnit(
         owner,
         repo,
         imageSha,
         "assets/generated/year/heading",
         config.labels.year,
       ),
-    );
-    const yearAlt = buildYearAlt(config, contributionStats);
-    blocks.push(
-      renderResponsivePicture(
-        owner,
-        repo,
-        imageSha,
-        "assets/generated/year/contributions",
-        yearAlt,
-      ),
-    );
+      renderResponsiveUnit(owner, repo, imageSha, "assets/generated/year/contributions", yearAlt),
+    ];
+    blocks.push(`<p>${yearRows.join("<br>\n")}</p>`);
   }
 
-  // 6. Footer (mandatory 3 links + optional visual + optional signature)
+  // 5. Footer (mandatory 3 links + optional visual + optional signature)
   const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
   const footerLinks = [
-    wrapLink(
+    renderPairedUnit(
+      owner,
+      repo,
+      imageSha,
+      "assets/generated/footer/link-blog",
+      `${config.links.blog.label}（${profile.blog}）`,
       profile.blog,
-      renderPairedPicture(
-        owner,
-        repo,
-        imageSha,
-        "assets/generated/footer/link-blog",
-        `${config.links.blog.label}（${profile.blog}）`,
-      ),
     ),
-    wrapLink(
+    renderPairedUnit(
+      owner,
+      repo,
+      imageSha,
+      "assets/generated/footer/link-email",
+      `${config.links.email.label}（${config.links.email.address}）`,
       `mailto:${config.links.email.address}`,
-      renderPairedPicture(
-        owner,
-        repo,
-        imageSha,
-        "assets/generated/footer/link-email",
-        `${config.links.email.label}（${config.links.email.address}）`,
-      ),
     ),
-    wrapLink(
+    renderPairedUnit(
+      owner,
+      repo,
+      imageSha,
+      "assets/generated/footer/link-awesome-stars",
+      `${config.links.awesome_stars.label}（${awesomeUrl}）`,
       awesomeUrl,
-      renderPairedPicture(
-        owner,
-        repo,
-        imageSha,
-        "assets/generated/footer/link-awesome-stars",
-        `${config.links.awesome_stars.label}（${awesomeUrl}）`,
-      ),
     ),
   ];
-  blocks.push(`<p>${footerLinks.join(" ")}\n</p>`);
+  blocks.push(`<p>${footerLinks.join("&nbsp;&nbsp;")}</p>`);
 
   if (artState.footerVisualEnabled) {
     const anyPlaceholder =
@@ -273,7 +255,7 @@ export function generateReadme(params: GenerateReadmeParams): string {
       ? `${profile.login} 页脚主视觉（素材占位）`
       : `${profile.login} 页脚主视觉`;
     blocks.push(
-      renderResponsivePicture(owner, repo, imageSha, "assets/generated/footer/visual", footerAlt),
+      `<p>${renderResponsiveUnit(owner, repo, imageSha, "assets/generated/footer/visual", footerAlt)}</p>`,
     );
   }
 
@@ -282,7 +264,7 @@ export function generateReadme(params: GenerateReadmeParams): string {
       artState.signaturePlaceholder.light || artState.signaturePlaceholder.dark;
     const sigAlt = anyPlaceholder ? `${profile.login} 签名（素材占位）` : `${profile.login} 签名`;
     blocks.push(
-      renderPairedPicture(owner, repo, imageSha, "assets/generated/footer/signature", sigAlt),
+      `<p>${renderPairedUnit(owner, repo, imageSha, "assets/generated/footer/signature", sigAlt)}</p>`,
     );
   }
 
@@ -317,9 +299,10 @@ export function validateReadmeOutput(
   }
 
   for (const m of imgSrcMatches) {
-    const url = m[1] ?? "";
+    const rawUrl = m[1] ?? "";
+    const url = rawUrl.replace(/#gh-(?:dark|light)-mode-only$/, "");
     if (!url.startsWith(prefix)) {
-      throw new ReadmeError(`[readme] 图片地址未绑定到预期提交号前缀: ${url}`);
+      throw new ReadmeError(`[readme] 图片地址未绑定到预期提交号前缀: ${rawUrl}`);
     }
     const relPath = url.slice(prefix.length);
     if (!assetSet.has(relPath)) {
@@ -333,6 +316,13 @@ export function validateReadmeOutput(
     const altMatch = attrs.match(/\balt="([^"]*)"/);
     if (!altMatch || !(altMatch[1] ?? "").trim()) {
       throw new ReadmeError(`[readme] 存在缺少 alt 文本的 <img> 标签: <img${attrs}>`);
+    }
+  }
+
+  // Verify every <a>...</a> is single-line so GFM never breaks clickable image links
+  for (const m of readme.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)) {
+    if (m[0].includes("\n")) {
+      throw new ReadmeError(`[readme] <a> 链接内部禁止换行，否则 GitHub 会破坏点击跳转`);
     }
   }
 }

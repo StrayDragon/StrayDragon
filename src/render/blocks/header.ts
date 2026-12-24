@@ -58,12 +58,11 @@ function renderHeaderMainSvg(
     "header.motto",
   );
 
-  // Calculate dynamic height to guarantee zero clipping or overlap
-  let cursorY = isWide ? 86 : 68;
+  let cursorY = isWide ? 82 : 64;
   const titleY = cursorY;
-  cursorY += 16; // underline slot area
+  cursorY += 16;
   const underlineY = cursorY;
-  cursorY += ctx.config.art.header_underline.enabled ? 24 : 12;
+  cursorY += ctx.config.art.header_underline.enabled ? 22 : 12;
 
   let identityY: number | null = null;
   if (identityLine) {
@@ -85,11 +84,19 @@ function renderHeaderMainSvg(
   }
 
   const mottoStartY = cursorY + 16;
-  cursorY = mottoStartY + (mottoLines.length - 1) * (mottoSize + 8) + 34;
+  cursorY = mottoStartY + (mottoLines.length - 1) * (mottoSize + 8) + 28;
 
-  const height = Math.max(isWide ? 260 : 250, Math.ceil(cursorY));
+  const height = Math.max(isWide ? 248 : 240, Math.ceil(cursorY));
   const doc = new SvgDocument(width, height);
   doc.addDotCanvas(palette);
+  doc.addStyle(
+    "@keyframes hFade{from{opacity:0}to{opacity:1}}" +
+      "@keyframes hDraw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}" +
+      ".h-in{animation:hFade .7s ease-out both}" +
+      ".h-in-2{animation:hFade .7s ease-out .18s both}" +
+      ".h-in-3{animation:hFade .7s ease-out .34s both}" +
+      ".h-ul{stroke-dasharray:1000;stroke-dashoffset:1000;animation:hDraw 1.05s cubic-bezier(.22,1,.36,1) .15s forwards}",
+  );
 
   // Big italic owner login
   const titleWidth = drawText(doc, ctx.fonts, {
@@ -99,10 +106,11 @@ function renderHeaderMainSvg(
     x: padX,
     y: titleY,
     fill: palette.inkPrimary,
+    className: "h-in",
     contextLabel: "profile.login",
   });
 
-  // Optional header_underline art slot
+  // Optional header_underline art slot (or hand-drawn curved accent stroke)
   if (ctx.config.art.header_underline.enabled) {
     const resolved = resolveArtSlot(ctx.artRootDir, "header_underline", theme, viewport);
     if (resolved.kind === "placeholder") {
@@ -117,9 +125,11 @@ function renderHeaderMainSvg(
         height: 18,
       });
     } else {
-      // Clean theme accent underline token
+      const strokeW = Math.min(ulWidth, isWide ? 290 : 210);
+      const midX = padX + strokeW * 0.48;
+      const endX = padX + strokeW;
       doc.add(
-        `<line x1="${r2(padX)}" y1="${r2(underlineY + 4)}" x2="${r2(padX + Math.min(ulWidth, 240))}" y2="${r2(underlineY + 4)}" stroke="${palette.accentGraphic}" stroke-width="2.5" stroke-linecap="round"/>`,
+        `<path class="h-ul" pathLength="1000" d="M ${r2(padX)} ${r2(underlineY + 5)} Q ${r2(midX)} ${r2(underlineY - 2)} ${r2(endX)} ${r2(underlineY + 4)}" stroke="${palette.accentGraphic}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,
       );
     }
   }
@@ -133,6 +143,7 @@ function renderHeaderMainSvg(
       x: padX,
       y: identityY,
       fill: palette.inkMuted,
+      className: "h-in-2",
       contextLabel: "profile.identity",
     });
   }
@@ -146,6 +157,7 @@ function renderHeaderMainSvg(
       x: padX,
       y: zhStartY + idx * (zhSize + 10),
       fill: palette.inkPrimary,
+      className: "h-in-2",
       contextLabel: "header.tagline_zh",
     });
   });
@@ -158,6 +170,7 @@ function renderHeaderMainSvg(
       x: padX,
       y: enStartY + idx * (enSize + 8),
       fill: palette.inkSecondary,
+      className: "h-in-2",
       contextLabel: "header.tagline_en",
     });
   });
@@ -172,6 +185,7 @@ function renderHeaderMainSvg(
         x: padX,
         y: bioStartY + idx * (bioSize + 8),
         fill: palette.inkMuted,
+        className: "h-in-3",
         contextLabel: "profile.bio",
       });
     });
@@ -186,6 +200,7 @@ function renderHeaderMainSvg(
       x: padX,
       y: mottoStartY + idx * (mottoSize + 8),
       fill: palette.inkMuted,
+      className: "h-in-3",
       contextLabel: "header.motto",
     });
   });

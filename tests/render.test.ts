@@ -65,8 +65,10 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
 
       // Zero <text> elements (100% text-to-path)
       expect(asset.content).not.toContain("<text");
-      // Zero internal CSS media queries (fixed theme colors)
+      // Zero internal prefers-color-scheme media queries (fixed theme colors)
       expect(asset.content).not.toContain("prefers-color-scheme");
+      // Zero inline scripts
+      expect(asset.content).not.toContain("<script");
 
       if (asset.relPath.endsWith("/light.svg")) lightWideTotalBytes += bytes;
       if (asset.relPath.endsWith("/dark.svg")) darkWideTotalBytes += bytes;
@@ -74,6 +76,22 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
 
     expect(lightWideTotalBytes).toBeLessThanOrEqual(5 * 1024 * 1024);
     expect(darkWideTotalBytes).toBeLessThanOrEqual(5 * 1024 * 1024);
+
+    // Typography precision: never truncate fontSize/upem to 0.01
+    const headerLight = run1.assets.find(
+      (a) => a.relPath === "assets/generated/header/main/light.svg",
+    );
+    expect(headerLight?.content).toBeDefined();
+    expect(headerLight?.content).not.toContain("scale(0.01,-0.01)");
+    expect(headerLight?.content).toContain("@keyframes hDraw");
+    expect(headerLight?.content).toContain("prefers-reduced-motion:reduce");
+
+    // Chart draw-in & pulsing peak halo animations
+    const yearChart = run1.assets.find(
+      (a) => a.relPath === "assets/generated/year/contributions/dark.svg",
+    );
+    expect(yearChart?.content).toContain("@keyframes cDraw");
+    expect(yearChart?.content).toContain("c-halo");
 
     // Validate README structure (AC-05, AC-06, AC-07, AC-14, AC-16, AC-20)
     const testSha = "0123456789abcdef0123456789abcdef01234567";
@@ -90,9 +108,12 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
 
     validateReadmeOutput(readme, run1.assets, "StrayDragon", "StrayDragon", testSha);
 
-    // 4-layer responsive <picture> with max-width: 600px
-    expect(readme).toContain("(max-width: 600px) and (prefers-color-scheme: dark)");
-    expect(readme).toContain("(max-width: 600px) and (prefers-color-scheme: light)");
+    // GitHub-compatible theme fragments (#gh-dark-mode-only / #gh-light-mode-only) + responsive <= 600px
+    expect(readme).toContain("#gh-dark-mode-only");
+    expect(readme).toContain("#gh-light-mode-only");
+    expect(readme).toContain('media="(max-width: 600px)"');
+    // Single-line clickable project links (GFM preserves <a> around single-line <picture>)
+    expect(readme).toContain('<a href="https://github.com/StrayDragon/xylitol"><picture>');
     expect(readme).toContain("由配置文件自动生成");
     expect(readme).not.toContain("github-metrics.svg");
 

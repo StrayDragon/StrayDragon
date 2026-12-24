@@ -33,6 +33,9 @@ export function renderSectionHeading(
 
   const doc = new SvgDocument(width, height);
   doc.addDotCanvas(palette);
+  doc.addStyle(
+    "@keyframes sDot{0%,100%{opacity:.55}50%{opacity:1}}.s-dot{animation:sDot 3.4s ease-in-out infinite}",
+  );
 
   // Optional divider art slot across top
   if (ctx.config.art.divider.enabled) {
@@ -48,7 +51,6 @@ export function renderSectionHeading(
         height: 14,
       });
     } else {
-      // Subtle hairline divider token
       doc.add(
         `<line x1="${r2(padX)}" y1="14" x2="${r2(width - padX)}" y2="14" stroke="${palette.lineDivider}" stroke-width="1"/>`,
       );
@@ -59,10 +61,10 @@ export function renderSectionHeading(
     );
   }
 
-  // Blue accent dot + section title
+  // Pulsing accent dot + section title
   const dotY = 44;
   doc.add(
-    `<circle cx="${r2(padX + 5)}" cy="${r2(dotY)}" r="4.5" fill="${palette.accentGraphic}"/>`,
+    `<circle class="s-dot" cx="${r2(padX + 5)}" cy="${r2(dotY)}" r="4.5" fill="${palette.accentGraphic}"/>`,
   );
   drawText(doc, ctx.fonts, {
     text: title,

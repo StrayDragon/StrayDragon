@@ -14,11 +14,7 @@ function renderFeaturedItemSvg(
   const isWide = viewport === "wide";
   const width = isWide ? LAYOUT.wideWidth : LAYOUT.narrowWidth;
   const padX = isWide ? LAYOUT.padXWide : LAYOUT.padXNarrow;
-  const innerPadX = isWide ? 24 : 18;
-  const cardX = padX;
-  const cardW = width - padX * 2;
-  const textX = cardX + innerPadX;
-  const descMaxW = cardW - innerPadX * 2;
+  const contentW = width - padX * 2;
 
   const titleSize = isWide ? 19 : 17;
   const descSize = isWide ? 14 : 13;
@@ -29,46 +25,56 @@ function renderFeaturedItemSvg(
     item.description,
     "body",
     descSize,
-    descMaxW,
+    contentW - 18,
     `featured.items[${item.repo}].description`,
   );
 
-  const cardTop = 6;
-  const titleY = cardTop + 34;
-  const descStartY = titleY + 26;
-  const cardH = Math.max(isWide ? 92 : 112, descStartY - cardTop + descLines.length * lineH + 16);
-  const height = cardH + cardTop * 2;
+  const titleY = isWide ? 32 : 30;
+  const descStartY = titleY + 25;
+  const height = Math.max(isWide ? 82 : 94, Math.ceil(descStartY + descLines.length * lineH + 10));
 
   const doc = new SvgDocument(width, height);
   doc.addDotCanvas(palette);
-
-  // Card background
-  doc.add(
-    `<rect x="${r2(cardX)}" y="${r2(cardTop)}" width="${r2(cardW)}" height="${r2(cardH)}" rx="12" fill="${palette.chipBg}" stroke="${palette.chipBorder}" stroke-width="1.2"/>`,
+  doc.addStyle(
+    "@keyframes fPulse{0%,100%{opacity:.55}50%{opacity:1}}.f-dot{animation:fPulse 3.2s ease-in-out infinite}",
   );
 
-  // Accent dot + repo name
+  // Pulsing accent dot + repo name
   doc.add(
-    `<circle cx="${r2(textX + 4)}" cy="${r2(titleY - 6)}" r="4" fill="${palette.accentGraphic}"/>`,
+    `<circle class="f-dot" cx="${r2(padX + 4)}" cy="${r2(titleY - 6)}" r="3.8" fill="${palette.accentGraphic}"/>`,
   );
-  drawText(doc, ctx.fonts, {
+  const titleX = padX + 18;
+  const titleW = drawText(doc, ctx.fonts, {
     text: item.repo,
     role: "body",
     fontSize: titleSize,
-    x: textX + 16,
+    x: titleX,
     y: titleY,
     fill: palette.accentText,
     contextLabel: `featured.items[${item.repo}].repo`,
   });
 
-  // Real-time star count on the right (when showStars === true)
+  // Editorial dotted leader line + right-aligned star count
   if (item.showStars) {
     const starLabel = `★ ${item.stars.toLocaleString("en-US")}`;
+    const starW = ctx.fonts.measureWidth(
+      starLabel,
+      "mono",
+      13,
+      `featured.items[${item.repo}].stars`,
+    );
+    const leaderStartX = titleX + titleW + 14;
+    const leaderEndX = width - padX - starW - 14;
+    if (leaderEndX - leaderStartX > 24) {
+      doc.add(
+        `<line x1="${r2(leaderStartX)}" y1="${r2(titleY - 5)}" x2="${r2(leaderEndX)}" y2="${r2(titleY - 5)}" stroke="${palette.lineDivider}" stroke-width="1.2" stroke-dasharray="1.5 5" stroke-linecap="round"/>`,
+      );
+    }
     drawText(doc, ctx.fonts, {
       text: starLabel,
       role: "mono",
       fontSize: 13,
-      x: cardX + cardW - innerPadX,
+      x: width - padX,
       y: titleY - 1,
       fill: palette.inkMuted,
       align: "right",
@@ -76,18 +82,23 @@ function renderFeaturedItemSvg(
     });
   }
 
-  // Wrapped description
+  // Wrapped description aligned with repo title
   descLines.forEach((line, idx) => {
     drawText(doc, ctx.fonts, {
       text: line,
       role: "body",
       fontSize: descSize,
-      x: textX,
+      x: titleX,
       y: descStartY + idx * lineH,
       fill: palette.inkSecondary,
       contextLabel: `featured.items[${item.repo}].description`,
     });
   });
+
+  // Subtle editorial hairline separator at bottom
+  doc.add(
+    `<line x1="${r2(padX)}" y1="${r2(height - 1)}" x2="${r2(width - padX)}" y2="${r2(height - 1)}" stroke="${palette.lineDivider}" stroke-width="1" stroke-opacity="0.7"/>`,
+  );
 
   return doc.toString();
 }

@@ -61,6 +61,15 @@ export function drawContributionChart(
   const plotH = Math.max(40, rect.height - xAxisH - 12);
   const baseY = plotY + plotH;
 
+  doc.addStyle(
+    "@keyframes cDraw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}" +
+      "@keyframes cArea{from{opacity:0}to{opacity:1}}" +
+      "@keyframes cHalo{0%,100%{opacity:.18}50%{opacity:.55}}" +
+      ".c-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:cDraw 1.6s cubic-bezier(.22,1,.36,1) .15s forwards}" +
+      ".c-area{opacity:0;animation:cArea .9s ease-out .5s forwards}" +
+      ".c-halo{animation:cHalo 2.6s ease-in-out infinite}",
+  );
+
   // Area gradient def (deterministic id)
   doc.addDef(
     "chart-area-grad",
@@ -104,29 +113,32 @@ export function drawContributionChart(
 
   if (linePath && firstPt && lastPt) {
     const areaPath = `${linePath} L ${r2(lastPt.x)} ${r2(baseY)} L ${r2(firstPt.x)} ${r2(baseY)} Z`;
-    doc.add(`<path d="${areaPath}" fill="url(#chart-area-grad)"/>`);
+    doc.add(`<path class="c-area" d="${areaPath}" fill="url(#chart-area-grad)"/>`);
     doc.add(
-      `<path d="${linePath}" stroke="${palette.chartLine}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+      `<path class="c-line" pathLength="1000" d="${linePath}" stroke="${palette.chartLine}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     );
   }
 
-  // Highlight peak complete week marker (only if peakWeek exists)
+  // Highlight peak complete week marker with pulsing halo (only if peakWeek exists)
   if (stats.peakWeek) {
     const peakIdx = weeks.findIndex((w) => w.startDate === stats.peakWeek?.startDate);
     const peakPt = peakIdx >= 0 ? points[peakIdx] : undefined;
     if (peakPt) {
+      doc.add(
+        `<circle class="c-halo" cx="${r2(peakPt.x)}" cy="${r2(peakPt.y)}" r="9.5" fill="${palette.accentGraphic}"/>`,
+      );
       doc.add(
         `<circle cx="${r2(peakPt.x)}" cy="${r2(peakPt.y)}" r="4.5" fill="${palette.canvasBg}" stroke="${palette.accentGraphic}" stroke-width="2.2"/>`,
       );
     }
   }
 
-  // Month labels along X-axis (sampled cleanly so labels never overlap)
+  // Month labels along X-axis
   const labelStride = isNarrow ? 3 : 2;
   let lastMonth = "";
   let monthCounter = 0;
   weeks.forEach((w, idx) => {
-    const ym = w.startDate.slice(0, 7); // YYYY-MM
+    const ym = w.startDate.slice(0, 7);
     if (ym !== lastMonth) {
       lastMonth = ym;
       if (monthCounter % labelStride === 0) {
