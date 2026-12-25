@@ -76,6 +76,37 @@ const MOTIF_STYLE =
   ".art-float{animation:artFloat 4.8s ease-in-out infinite}" +
   ".art-pulse{animation:artPulse 2.8s ease-in-out infinite}";
 
+const HEADER_BIRD_STYLE =
+  "@keyframes birdEnter{from{opacity:0;transform:translate(16px,8px)}to{opacity:1;transform:translate(0,0)}}" +
+  "@keyframes birdFlap{0%,82%,86%,100%{transform:rotate(0deg) scaleY(1)}83%{transform:rotate(-11deg) scaleY(.86)}84%{transform:rotate(2deg) scaleY(1)}85%{transform:rotate(-9deg) scaleY(.88)}}" +
+  ".bird-enter{animation:birdEnter .9s ease-out .12s both}" +
+  ".bird-wing{transform-box:fill-box;transform-origin:68% 92%;animation:birdFlap 9s ease-in-out infinite}";
+
+const PANDA_STYLE =
+  "@keyframes bubblePop{from{opacity:0;transform:translateY(3px) scale(.82)}to{opacity:1;transform:translateY(0) scale(1)}}" +
+  "@keyframes bambooSway{0%,100%{transform:rotate(0deg)}45%{transform:rotate(1.6deg)}75%{transform:rotate(-.8deg)}}" +
+  "@keyframes pandaBlink{0%,88%,90.5%,100%{transform:scaleY(1)}89.25%{transform:scaleY(.12)}}" +
+  "@keyframes pandaEar{0%,62%,65%,100%{transform:rotate(0deg)}63%{transform:rotate(-8deg)}64%{transform:rotate(2deg)}}" +
+  ".panda-bub-1{transform-box:fill-box;transform-origin:center;animation:bubblePop .45s ease-out .35s both}" +
+  ".panda-bub-2{transform-box:fill-box;transform-origin:center;animation:bubblePop .45s ease-out .55s both}" +
+  ".panda-bub-3{transform-box:fill-box;transform-origin:center;animation:bubblePop .55s ease-out .75s both}" +
+  ".panda-bamboo{transform-box:fill-box;transform-origin:60% 100%;animation:bambooSway 6.8s ease-in-out infinite}" +
+  ".panda-eye{transform-box:fill-box;transform-origin:center;animation:pandaBlink 8s ease-in-out infinite}" +
+  ".panda-ear-l{transform-box:fill-box;transform-origin:75% 95%;animation:pandaEar 11s ease-in-out infinite}";
+
+const ELK_STYLE =
+  "@keyframes elkBlink{0%,74%,76.3%,100%{transform:scaleY(1)}75.15%{transform:scaleY(.1)}}" +
+  "@keyframes elkMeteor{0%,79.9%{opacity:0;stroke-dashoffset:32}80.6%{opacity:.85;stroke-dashoffset:12}83.2%{opacity:.75;stroke-dashoffset:-72}84.3%,100%{opacity:0;stroke-dashoffset:-104}}" +
+  ".elk-eye{transform-box:fill-box;transform-origin:center;animation:elkBlink 9.5s ease-in-out infinite}" +
+  ".elk-meteor{stroke-dasharray:28 104;stroke-dashoffset:32;opacity:0;animation:elkMeteor 14s ease-out infinite}" +
+  "@media(prefers-reduced-motion:reduce){.elk-meteor{opacity:0!important}}";
+
+const OWL_STYLE =
+  "@keyframes owlBlink{0%,68%,71.8%,100%{transform:scaleY(1)}69.9%{transform:scaleY(.08)}}" +
+  "@keyframes owlTilt{0%,78%,91%,100%{transform:rotate(0deg)}81%,88%{transform:rotate(5deg)}}" +
+  ".owl-eye{transform-box:fill-box;transform-origin:center;animation:owlBlink 7.5s ease-in-out infinite}" +
+  ".owl-head{transform-box:fill-box;transform-origin:50% 100%;animation:owlTilt 12s ease-in-out infinite}";
+
 /**
  * Builds a delicate sinusoidal quadratic Bezier wave from startX to endX.
  */
@@ -149,6 +180,7 @@ export function drawSectionArtMotif(
   const ty = waveY - 52;
 
   if (sectionKey === "featured") {
+    doc.addStyle(PANDA_STYLE);
     // Origami Little Panda + Bamboo Stalk + Floating Tech Spark on Mossy Leaf Pad
     doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
     // Soft water reflection below wave (y > 52)
@@ -163,7 +195,8 @@ export function drawSectionArtMotif(
       `<path d="M 10 53 Q 42 47 76 53 Q 44 58 10 53 Z" fill="${c.leafDark}" opacity="0.86"/>`,
     );
     doc.add(`<path d="M 68 52 Q 89 47 108 52 Q 89 56 68 52 Z" fill="${c.leafMid}" opacity="0.8"/>`);
-    // Origami Bamboo stalk & leaves on the left
+    // Origami Bamboo stalk & leaves on the left (gentle root-anchored breeze sway)
+    doc.add(`<g class="panda-bamboo">`);
     doc.add(
       `<path d="M 24 51 L 23 36 L 21 20 L 20 12" stroke="${c.leafDark}" stroke-width="2.1" stroke-linecap="round" fill="none"/>`,
     );
@@ -177,6 +210,7 @@ export function drawSectionArtMotif(
     doc.add(`<polygon points="21,21 22,26 14,25" fill="${c.leafMid}"/>`);
     doc.add(`<polygon points="23,34 34,26 32,35 24,37" fill="${c.leafLight}"/>`);
     doc.add(`<polygon points="23,34 32,35 24,37" fill="${c.leafMid}"/>`);
+    doc.add(`</g>`);
     // Faceted Origami Little Panda sitting calmly
     // Dark lower paws
     doc.add(`<polygon points="43,51 47,44 54,47 52,52" fill="${c.pandaInk}"/>`);
@@ -193,8 +227,8 @@ export function drawSectionArtMotif(
       `<line x1="47" y1="42" x2="39" y2="33" stroke="${c.leafDark}" stroke-width="1.3" stroke-linecap="round"/>`,
     );
     doc.add(`<polygon points="40,34 33,31 36,37 41,37" fill="${c.leafLight}"/>`);
-    // Panda ears (distinctive dark rounded-hex facets)
-    doc.add(`<polygon points="44,21 45,14 52,15 53,21" fill="${c.pandaInk}"/>`);
+    // Panda ears (distinctive dark rounded-hex facets; left ear twitches lightly every 11s)
+    doc.add(`<polygon class="panda-ear-l" points="44,21 45,14 52,15 53,21" fill="${c.pandaInk}"/>`);
     doc.add(`<polygon points="65,21 66,15 73,14 74,21" fill="${c.pandaInk}"/>`);
     // Faceted white panda head
     doc.add(
@@ -203,23 +237,24 @@ export function drawSectionArtMotif(
     doc.add(
       `<polygon points="59,18 67,18 73,26 69,35 59,35" fill="${c.pandaShade}" opacity="0.5"/>`,
     );
-    // Iconic tilted dark eye patches + bright eyes
+    // Iconic tilted dark eye patches + bright eyes (natural blink every 8s)
     doc.add(`<polygon points="49,25 54,22.5 57,26.5 52.5,29" fill="${c.pandaInk}"/>`);
     doc.add(`<polygon points="69,25 64,22.5 61,26.5 65.5,29" fill="${c.pandaInk}"/>`);
-    doc.add(`<circle cx="53.8" cy="25.6" r="1.15" fill="${c.pandaWhite}"/>`);
-    doc.add(`<circle cx="64.2" cy="25.6" r="1.15" fill="${c.pandaWhite}"/>`);
+    doc.add(`<circle class="panda-eye" cx="53.8" cy="25.6" r="1.15" fill="${c.pandaWhite}"/>`);
+    doc.add(`<circle class="panda-eye" cx="64.2" cy="25.6" r="1.15" fill="${c.pandaWhite}"/>`);
     // Cute nose & gentle cheeks
     doc.add(`<polygon points="57.2,28.8 60.8,28.8 59,31" fill="${c.pandaInk}"/>`);
     doc.add(`<circle cx="50.5" cy="30.8" r="1.8" fill="${c.foxLight}" opacity="0.45"/>`);
     doc.add(`<circle cx="67.5" cy="30.8" r="1.8" fill="${c.foxLight}" opacity="0.45"/>`);
-    // Cute origami daydream thought bubble on upper right (distinct from elk & owl)
+    // Cute origami daydream thought bubble on upper right (staggered entrance + gentle float)
     doc.add(`<g class="art-float">`);
     doc.add(
-      `<circle cx="78.5" cy="27.5" r="1.7" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.9"/>`,
+      `<circle class="panda-bub-1" cx="78.5" cy="27.5" r="1.7" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.9"/>`,
     );
     doc.add(
-      `<circle cx="83" cy="23.5" r="2.5" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.9"/>`,
+      `<circle class="panda-bub-2" cx="83" cy="23.5" r="2.5" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.9"/>`,
     );
+    doc.add(`<g class="panda-bub-3">`);
     doc.add(
       `<polygon points="85,17 90,11 99,10 106,15 104,22 90,23" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="1"/>`,
     );
@@ -233,10 +268,12 @@ export function drawSectionArtMotif(
     );
     doc.add(`</g>`);
     doc.add(`</g>`);
+    doc.add(`</g>`);
     return;
   }
 
   if (sectionKey === "more_projects") {
+    doc.addStyle(ELK_STYLE);
     // Origami Little Elk / Deer (麋鹿 - playful pun on "迷路的龙") + Floating Tech Orb
     doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
     // Soft water reflection
@@ -284,11 +321,17 @@ export function drawSectionArtMotif(
     // Faceted deer head facing left
     doc.add(`<polygon points="25,28 36,22 46,23 44,31 32,32" fill="${c.foxLight}"/>`);
     doc.add(`<polygon points="36,22 46,23 44,31 37,29" fill="${c.foxMid}" opacity="0.7"/>`);
-    // Cream muzzle & dark nose tip + calm bright eye
+    // Cream muzzle & dark nose tip + calm bright eye (blinks gently every 9.5s)
     doc.add(`<polygon points="25,28 31,26 32,32 26,30.5" fill="${c.foxCream}"/>`);
     doc.add(`<circle cx="25.5" cy="28.6" r="1.45" fill="${c.botVisor}"/>`);
+    doc.add(`<g class="elk-eye">`);
     doc.add(`<circle cx="36.2" cy="26.4" r="1.5" fill="${c.botVisor}"/>`);
     doc.add(`<circle cx="35.8" cy="26" r="0.55" fill="${c.foxCream}"/>`);
+    doc.add(`</g>`);
+    // Delicate shooting star streaking across upper-right sky every 14s
+    doc.add(
+      `<path class="elk-meteor" pathLength="100" d="M 111 4 L 93 13" stroke="${c.wave}" stroke-width="1.15" stroke-linecap="round" fill="none"/>`,
+    );
     // Floating geometric tech orb on upper right
     doc.add(`<g class="art-float">`);
     doc.add(
@@ -303,6 +346,7 @@ export function drawSectionArtMotif(
   }
 
   if (sectionKey === "recent_activity") {
+    doc.addStyle(OWL_STYLE);
     // Cozy Round-Faceted Origami Little Owl perched on a mossy branch + crescent moon
     doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
     // Soft water reflection below wave
@@ -334,6 +378,8 @@ export function drawSectionArtMotif(
     // Tiny cute golden feet gripping the branch
     doc.add(`<polygon points="52,50 54,52.8 56,50" fill="${c.foxMid}"/>`);
     doc.add(`<polygon points="60,50 62,52.8 64,50" fill="${c.foxMid}"/>`);
+    // Owl head group (curious 5deg head tilt every 12s, pivoted at neck)
+    doc.add(`<g class="owl-head">`);
     // Cute tilted origami ear tufts
     doc.add(`<polygon points="45,25 41,16 51,21" fill="${c.foxDark}"/>`);
     doc.add(`<polygon points="71,25 75,16 65,21" fill="${c.foxDark}"/>`);
@@ -343,13 +389,18 @@ export function drawSectionArtMotif(
     // Iconic warm cream heart-shaped facial discs (super readable on dark #0d1117!)
     doc.add(`<circle cx="53" cy="27.2" r="5.3" fill="${c.foxCream}"/>`);
     doc.add(`<circle cx="63" cy="27.2" r="5.3" fill="${c.foxCream}"/>`);
-    // Big expressive dark eyes with crisp white catchlights
+    // Big expressive dark eyes with crisp white catchlights (lazy slow blink every 7.5s)
+    doc.add(`<g class="owl-eye">`);
     doc.add(`<circle cx="53" cy="27.2" r="2.8" fill="${c.pandaInk}"/>`);
-    doc.add(`<circle cx="63" cy="27.2" r="2.8" fill="${c.pandaInk}"/>`);
     doc.add(`<circle cx="52.1" cy="26.2" r="1.05" fill="${c.pandaWhite}"/>`);
+    doc.add(`</g>`);
+    doc.add(`<g class="owl-eye">`);
+    doc.add(`<circle cx="63" cy="27.2" r="2.8" fill="${c.pandaInk}"/>`);
     doc.add(`<circle cx="62.1" cy="26.2" r="1.05" fill="${c.pandaWhite}"/>`);
+    doc.add(`</g>`);
     // Cute golden diamond beak
     doc.add(`<polygon points="58,28.8 60.4,31.2 58,33.4 55.6,31.2" fill="${c.foxDark}"/>`);
+    doc.add(`</g>`);
     // Gentle floating crescent moon & twinkling star above right (distinct night-owl motif)
     doc.add(`<g class="art-float">`);
     doc.add(
@@ -397,6 +448,7 @@ export function drawHeaderConstellation(
 ): void {
   const c = MOTIF_PALETTES[theme];
   doc.addStyle(MOTIF_STYLE);
+  doc.addStyle(HEADER_BIRD_STYLE);
 
   const tx = width - padX - 156;
   const ty = 28;
@@ -406,11 +458,14 @@ export function drawHeaderConstellation(
   doc.add(
     `<path d="M 16 118 Q 78 134 140 104" stroke="${c.wave}" stroke-width="1.3" stroke-dasharray="3 5" stroke-opacity="0.55" fill="none"/>`,
   );
-  // Floating origami crane / dragon-bird + botanical twig
+  // Floating origami crane / dragon-bird (gentle slide-in entrance + 9s double wing-flap egg)
+  doc.add(`<g class="bird-enter">`);
   doc.add(`<g class="art-float">`);
-  // Upper wing
+  // Upper wing (pivoted at wing root)
+  doc.add(`<g class="bird-wing">`);
   doc.add(`<polygon points="74,56 44,20 96,42" fill="${c.botLight}"/>`);
   doc.add(`<polygon points="74,56 96,42 84,58" fill="${c.botMid}"/>`);
+  doc.add(`</g>`);
   // Lower body
   doc.add(`<polygon points="48,66 74,56 112,50 86,74" fill="${c.accentSoft}"/>`);
   doc.add(`<polygon points="74,56 112,50 86,74" fill="${c.wave}" opacity="0.65"/>`);
@@ -424,6 +479,7 @@ export function drawHeaderConstellation(
     `<polygon class="art-pulse" points="134,30 137,34 134,38 131,34" fill="${c.accentGlow}"/>`,
   );
   doc.add(`<circle class="art-pulse" cx="22" cy="44" r="2" fill="${c.leafLight}"/>`);
+  doc.add(`</g>`);
   doc.add(`</g>`);
   // Minimal botanical sprig anchored at bottom-right
   doc.add(

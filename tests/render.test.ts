@@ -96,17 +96,45 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(headerLight?.content).toContain("@keyframes hDraw");
     expect(headerLight?.content).toContain("prefers-reduced-motion:reduce");
 
-    // Editorial art dividers + header constellation with CSS animations
+    // Editorial art dividers + header constellation with one-time entrance & low-frequency egg CSS animations
     expect(headerLight?.content).toContain("art-float");
+    expect(headerLight?.content).toContain("@keyframes birdEnter");
+    expect(headerLight?.content).toContain("@keyframes birdFlap");
+    expect(headerLight?.content).toContain("bird-enter");
+    expect(headerLight?.content).toContain("bird-wing");
+    expect(headerLight?.content).toContain("transform-box:fill-box");
+
     const featuredHeading = run1.assets.find(
       (a) => a.relPath === "assets/generated/featured/heading/light.svg",
     );
     expect(featuredHeading?.content).toContain("@keyframes artWaveDraw");
+    expect(featuredHeading?.content).toContain("@keyframes bubblePop");
+    expect(featuredHeading?.content).toContain("@keyframes bambooSway");
+    expect(featuredHeading?.content).toContain("@keyframes pandaBlink");
+    expect(featuredHeading?.content).toContain("@keyframes pandaEar");
+    expect(featuredHeading?.content).toContain("panda-bamboo");
+    expect(featuredHeading?.content).toContain("panda-eye");
+    expect(featuredHeading?.content).toContain("panda-ear-l");
+    expect(featuredHeading?.content).toContain("panda-bub-1");
+    expect(featuredHeading?.content).toContain("panda-bub-2");
+    expect(featuredHeading?.content).toContain("panda-bub-3");
+    expect(featuredHeading?.content).toContain("transform-box:fill-box");
     expect(featuredHeading?.content).toContain("art-wave");
     expect(featuredHeading?.content).toContain("art-float");
     expect(featuredHeading?.content).toContain("prefers-reduced-motion:reduce");
     expect(featuredHeading?.content).toContain('stroke-linejoin="round" paint-order="stroke fill"');
     expect(headerLight?.content).toContain('stroke-linejoin="round" paint-order="stroke fill"');
+
+    const moreHeading = run1.assets.find(
+      (a) => a.relPath === "assets/generated/more-projects/heading/light.svg",
+    );
+    expect(moreHeading?.content).toContain("@keyframes artWaveDraw");
+    expect(moreHeading?.content).toContain("@keyframes elkBlink");
+    expect(moreHeading?.content).toContain("@keyframes elkMeteor");
+    expect(moreHeading?.content).toContain("elk-eye");
+    expect(moreHeading?.content).toContain("elk-meteor");
+    expect(moreHeading?.content).toContain("transform-box:fill-box");
+    expect(moreHeading?.content).toContain("prefers-reduced-motion:reduce");
 
     // Default config disables sections.year (GitHub native graph suffices)
     expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/year/"))).toBe(false);
@@ -135,6 +163,11 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
       (a) => a.relPath === "assets/generated/recent-activity/heading/light.svg",
     );
     expect(recentHeading?.content).toContain("@keyframes artWaveDraw");
+    expect(recentHeading?.content).toContain("@keyframes owlBlink");
+    expect(recentHeading?.content).toContain("@keyframes owlTilt");
+    expect(recentHeading?.content).toContain("owl-eye");
+    expect(recentHeading?.content).toContain("owl-head");
+    expect(recentHeading?.content).toContain("transform-box:fill-box");
     expect(recentHeading?.content).toContain("art-wave");
     expect(recentHeading?.content).toContain("art-float");
     expect(recentHeading?.content).toContain("art-pulse");
@@ -157,12 +190,12 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
       ).toBeGreaterThan(0);
     }
 
-    // Every configured header greeting must shape cleanly with zero missing (.notdef) glyphs
+    // Every configured bilingual header greeting must shape cleanly with zero missing (.notdef) glyphs
     for (const greeting of config.header.greetings) {
-      const role = /[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]/.test(greeting)
-        ? "body"
-        : "display";
-      expect(fonts.measureWidth(greeting, role, 42, "header.greetings")).toBeGreaterThan(0);
+      expect(fonts.measureWidth(greeting.zh, "body", 34, "header.greetings.zh")).toBeGreaterThan(0);
+      expect(fonts.measureWidth(greeting.en, "display", 16, "header.greetings.en")).toBeGreaterThan(
+        0,
+      );
     }
 
     // Short Chinese category title ("其他") is compact and horizontally centered
@@ -205,9 +238,13 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(readme).not.toContain(" stars）");
     expect(readme).not.toContain(" stars)");
 
+    // Bilingual hero greeting appears in both header alt and collapsed GEO index
+    const expectedGreeting = `${repoStats.heroGreeting?.zh} / ${repoStats.heroGreeting?.en}`;
+    expect(readme).toContain(`alt="${expectedGreeting} — `);
     // Collapsed pure-text GEO / crawler index at bottom
     expect(readme).toContain("<details>");
     expect(readme).toContain("<summary>Text version / 纯文本索引</summary>");
+    expect(readme).toContain(`\n${expectedGreeting}\n`);
     expect(readme).toContain("- [xylitol](https://github.com/StrayDragon/xylitol)");
     // Single-line clickable project links (GFM preserves <a> around single-line <picture>)
     expect(readme).toContain('<a href="https://github.com/StrayDragon/xylitol"><picture>');

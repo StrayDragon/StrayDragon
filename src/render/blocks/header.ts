@@ -1,6 +1,6 @@
 import { renderArtOrPlaceholder } from "../../art/placeholder.ts";
 import { resolveArtSlot } from "../../art/slots.ts";
-import type { RawProfileData } from "../../stats/types.ts";
+import type { HeroGreeting, RawProfileData } from "../../stats/types.ts";
 import { drawHeaderConstellation } from "../art-motifs.ts";
 import { r2, SvgDocument } from "../svg.ts";
 import { drawText, wrapText } from "../text.ts";
@@ -12,7 +12,7 @@ function renderHeaderMainSvg(
   profile: RawProfileData,
   theme: Theme,
   viewport: Viewport,
-  heroGreeting?: string,
+  heroGreeting?: HeroGreeting,
 ): string {
   const palette = PALETTES[theme];
   const isWide = viewport === "wide";
@@ -20,13 +20,48 @@ function renderHeaderMainSvg(
   const padX = isWide ? LAYOUT.padXWide : LAYOUT.padXNarrow;
   const maxTextW = isWide ? width - padX * 2 - 165 : width - padX * 2;
 
-  const heroTitle = heroGreeting?.trim() || profile.login;
-  const isCjkHero = /[\u4e00-\u9fff]/.test(heroTitle);
-  const heroRole = isCjkHero ? "body" : "display";
-  let titleSize = isWide ? (isCjkHero ? 40 : 46) : isCjkHero ? 28 : 32;
-  const measuredHeroW = ctx.fonts.measureWidth(heroTitle, heroRole, titleSize, "header.greeting");
-  if (measuredHeroW > maxTextW && measuredHeroW > 0) {
-    titleSize = Math.max(22, Math.floor((titleSize * maxTextW) / measuredHeroW));
+  const zhGreeting = heroGreeting?.zh.trim() ?? "";
+  const enGreeting = heroGreeting?.en.trim() ?? "";
+  const hasBilingualGreeting = zhGreeting.length > 0 && enGreeting.length > 0;
+
+  let zhTitleSize = isWide ? 34 : 24;
+  let enTitleSize = isWide ? 16 : 13;
+  let greetingGap = isWide ? 16 : 10;
+  let fallbackTitleSize = isWide ? 46 : 32;
+
+  if (hasBilingualGreeting) {
+    const measuredZhW = ctx.fonts.measureWidth(
+      zhGreeting,
+      "body",
+      zhTitleSize,
+      "header.greeting.zh",
+    );
+    const measuredEnW = ctx.fonts.measureWidth(
+      enGreeting,
+      "display",
+      enTitleSize,
+      "header.greeting.en",
+    );
+    const totalGreetingW = measuredZhW + greetingGap + measuredEnW;
+    if (totalGreetingW > maxTextW && totalGreetingW > 0) {
+      const scale = maxTextW / totalGreetingW;
+      zhTitleSize = Math.max(18, Math.floor(zhTitleSize * scale));
+      enTitleSize = Math.max(11, Math.floor(enTitleSize * scale));
+      greetingGap = Math.max(8, Math.floor(greetingGap * scale));
+    }
+  } else {
+    const measuredFallbackW = ctx.fonts.measureWidth(
+      profile.login,
+      "display",
+      fallbackTitleSize,
+      "header.greeting",
+    );
+    if (measuredFallbackW > maxTextW && measuredFallbackW > 0) {
+      fallbackTitleSize = Math.max(
+        22,
+        Math.floor((fallbackTitleSize * maxTextW) / measuredFallbackW),
+      );
+    }
   }
   const identitySize = isWide ? 15 : 14;
   const zhSize = isWide ? 20 : 17;
@@ -109,26 +144,52 @@ function renderHeaderMainSvg(
       ".h-ul{stroke-dasharray:1000;stroke-dashoffset:1000;animation:hDraw 1.05s cubic-bezier(.22,1,.36,1) .15s forwards}",
   );
 
-  // Warm random hero greeting / blessing (replaces redundant GitHub sidebar username)
-  const titleWidth = drawText(doc, ctx.fonts, {
-    text: heroTitle,
-    role: heroRole,
-    fontSize: titleSize,
-    x: padX,
-    y: titleY,
-    fill: palette.inkPrimary,
-    strokeWeight: isCjkHero ? 0.3 : 0.45,
-    className: "h-in",
-    contextLabel: "header.greeting",
-  });
+  // Warm bilingual hero greeting (Plan A: Chinese primary + italic English on same baseline)
+  let titleWidth: number;
+  if (hasBilingualGreeting) {
+    titleWidth = drawText(doc, ctx.fonts, {
+      text: zhGreeting,
+      role: "body",
+      fontSize: zhTitleSize,
+      x: padX,
+      y: titleY,
+      fill: palette.inkPrimary,
+      strokeWeight: 0.32,
+      className: "h-in",
+      contextLabel: "header.greeting.zh",
+    });
+    drawText(doc, ctx.fonts, {
+      text: enGreeting,
+      role: "display",
+      fontSize: enTitleSize,
+      x: padX + titleWidth + greetingGap,
+      y: titleY,
+      fill: palette.inkSecondary,
+      strokeWeight: 0.38,
+      className: "h-in",
+      contextLabel: "header.greeting.en",
+    });
+  } else {
+    titleWidth = drawText(doc, ctx.fonts, {
+      text: profile.login,
+      role: "display",
+      fontSize: fallbackTitleSize,
+      x: padX,
+      y: titleY,
+      fill: palette.inkPrimary,
+      strokeWeight: 0.45,
+      className: "h-in",
+      contextLabel: "header.greeting",
+    });
+  }
 
-  // Optional header_underline art slot (or hand-drawn curved accent stroke)
+  // Optional header_underline art slot (or hand-drawn curved accent stroke hugging the primary Chinese title)
   if (ctx.config.art.header_underline.enabled) {
     const resolved = resolveArtSlot(ctx.artRootDir, "header_underline", theme, viewport);
     if (resolved.kind === "placeholder") {
       ctx.warnings.add(resolved.warning);
     }
-    const ulWidth = Math.min(maxTextW, Math.max(180, titleWidth));
+    const ulWidth = Math.min(maxTextW, Math.max(120, titleWidth));
     if (resolved.kind === "art") {
       renderArtOrPlaceholder(doc, ctx.fonts, resolved, {
         x: padX,
@@ -137,7 +198,7 @@ function renderHeaderMainSvg(
         height: 18,
       });
     } else {
-      const strokeW = Math.min(ulWidth, isWide ? 290 : 210);
+      const strokeW = ulWidth;
       const midX = padX + strokeW * 0.48;
       const endX = padX + strokeW;
       doc.add(
@@ -230,7 +291,7 @@ function renderHeaderMainSvg(
 export function renderHeaderBlock(
   ctx: RenderContext,
   profile: RawProfileData,
-  heroGreeting?: string,
+  heroGreeting?: HeroGreeting,
 ): GeneratedSvgAsset[] {
   const assets: GeneratedSvgAsset[] = [];
 

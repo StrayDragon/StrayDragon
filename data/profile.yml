@@ -1,16 +1,16 @@
 version: 1
 
 # ---------- 定制内容 ----------
-# 页头大字从 greetings 随机抽取问候/祝福（避免与 GitHub 左侧栏用户名重复）；显示名、地点、bio、博客链接默认关闭。
+# 页头大字从 greetings 随机抽取中英双语问候/祝福（避免与 GitHub 左侧栏用户名重复）；显示名、地点、bio、博客链接默认关闭。
 # 项目只写仓库名；所有者由 Actions 上下文补齐；显示名取仓库名。
 header:
   greetings:
-    - "Good to see you here"
-    - "Hope you have a lovely day"
-    - "Wishing you a calm & bright day"
-    - "很高兴你路过这里"
-    - "愿你今天也有好心情"
-    - "愿代码顺畅，灵感常在"
+    - zh: "很高兴你路过这里"
+      en: "Good to see you here"
+    - zh: "愿你今天也有好心情"
+      en: "Hope you have a lovely day"
+    - zh: "愿代码顺畅，灵感常在"
+      en: "Wishing you a calm & bright day"
   tagline_zh: "后端 / AI Agent 工程师 —— Python、Rust 与 LLM 工具"
   tagline_en: "A backend / AI Agent engineer — Python, Rust, and LLM tooling"
   motto: "Stay hungry, stay foolish"

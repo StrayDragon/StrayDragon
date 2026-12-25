@@ -5,6 +5,7 @@ import type { RenderAllResult } from "../render/index.ts";
 import { escapeXml } from "../render/svg.ts";
 import type {
   ContributionsStats,
+  HeroGreeting,
   RawProfileData,
   RecentActivityStats,
   RepositoriesStats,
@@ -90,12 +91,19 @@ function renderPairedUnit(
   return pic;
 }
 
+function formatHeroGreeting(heroGreeting?: HeroGreeting): string | null {
+  const zh = heroGreeting?.zh.trim() ?? "";
+  const en = heroGreeting?.en.trim() ?? "";
+  if (zh && en) return `${zh} / ${en}`;
+  return zh || en || null;
+}
+
 function buildHeaderAlt(
   config: ProfileConfig,
   profile: RawProfileData,
-  heroGreeting?: string,
+  heroGreeting?: HeroGreeting,
 ): string {
-  const parts: string[] = [heroGreeting?.trim() || profile.login];
+  const parts: string[] = [formatHeroGreeting(heroGreeting) ?? profile.login];
   const identity = [
     config.header.show_name ? profile.name : undefined,
     config.header.show_location ? profile.location : undefined,
@@ -141,6 +149,12 @@ function buildGeoTextIndex(params: GenerateReadmeParams): string {
   lines.push("");
   lines.push(`### ${profile.login}`);
   lines.push("");
+
+  const formattedGreeting = formatHeroGreeting(repoStats.heroGreeting);
+  if (formattedGreeting) {
+    lines.push(formattedGreeting);
+    lines.push("");
+  }
 
   const identity = [
     config.header.show_name ? profile.name : undefined,

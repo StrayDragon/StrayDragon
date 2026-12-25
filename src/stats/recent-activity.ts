@@ -22,12 +22,11 @@ function hashSeed(seed: string | number): number {
   return hash >>> 0;
 }
 
-export function pickPrivateActivityAlias(
-  aliases: readonly string[],
+export function pickFromPool<T>(
+  pool: readonly T[],
+  fallback: T,
   options?: ComputeRecentActivityOptions,
-): string {
-  const pool = aliases.map((s) => s.trim()).filter(Boolean);
-  const fallback = "一些小点子";
+): T {
   if (pool.length === 0) return fallback;
 
   if (options?.seed !== undefined) {
@@ -39,6 +38,14 @@ export function pickPrivateActivityAlias(
   const clamped = Number.isFinite(randVal) ? Math.min(0.999999999, Math.max(0, randVal)) : 0;
   const idx = Math.floor(clamped * pool.length);
   return pool[idx] ?? pool[0] ?? fallback;
+}
+
+export function pickPrivateActivityAlias(
+  aliases: readonly string[],
+  options?: ComputeRecentActivityOptions,
+): string {
+  const pool = aliases.map((s) => s.trim()).filter(Boolean);
+  return pickFromPool(pool, "一些小点子", options);
 }
 
 function normalizeGitHubUrl(url: string, nameWithOwner: string): string {

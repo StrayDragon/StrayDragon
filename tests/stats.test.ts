@@ -309,8 +309,22 @@ describe("Repository stats & AC-02 hiding public repos", () => {
     const statsA = computeRepositoryStats(rawRepos, cfg, "StrayDragon", { seed: "greet-1" });
     const statsB = computeRepositoryStats(rawRepos, cfg, "StrayDragon", { seed: "greet-1" });
     expect(statsA.featured.find((i) => i.repo === "scalim")?.logo).toBeUndefined();
-    expect(statsA.heroGreeting).toBe(statsB.heroGreeting);
-    expect(cfg.header.greetings).toContain(statsA.heroGreeting ?? "");
+    expect(statsA.heroGreeting).toEqual(statsB.heroGreeting);
+    if (!statsA.heroGreeting) throw new Error("missing heroGreeting");
+    expect(statsA.heroGreeting.zh.length).toBeGreaterThan(0);
+    expect(statsA.heroGreeting.en.length).toBeGreaterThan(0);
+    expect(cfg.header.greetings).toContainEqual(statsA.heroGreeting);
+
+    const firstGreeting = computeRepositoryStats(rawRepos, cfg, "StrayDragon", {
+      random: () => 0,
+    });
+    const lastGreeting = computeRepositoryStats(rawRepos, cfg, "StrayDragon", {
+      random: () => 0.99,
+    });
+    expect(firstGreeting.heroGreeting).toEqual(cfg.header.greetings[0]);
+    expect(lastGreeting.heroGreeting).toEqual(
+      cfg.header.greetings[cfg.header.greetings.length - 1],
+    );
   });
 });
 

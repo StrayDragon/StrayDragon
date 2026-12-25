@@ -140,9 +140,14 @@ export interface RecentRepoStat {
   pushedAt: string;
 }
 
+export interface HeroGreeting {
+  zh: string;
+  en: string;
+}
+
 export interface RepositoriesStats {
   owner: string;
-  heroGreeting?: string;
+  heroGreeting?: HeroGreeting;
   featured: NormalizedFeaturedItem[];
   moreProjects: NormalizedCategory[];
   languages: LanguageStat[];

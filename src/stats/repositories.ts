@@ -1,7 +1,7 @@
 import { getVisibleProjectRepos } from "../config/load.ts";
 import { type ProfileConfig, slugifyCategory } from "../config/schema.ts";
 import { StatsError } from "./ignore.ts";
-import { type ComputeRecentActivityOptions, pickPrivateActivityAlias } from "./recent-activity.ts";
+import { type ComputeRecentActivityOptions, pickFromPool } from "./recent-activity.ts";
 import type {
   LanguageStat,
   NormalizedCategory,
@@ -157,7 +157,9 @@ export function computeRepositoryStats(
       .slice(0, config.auto.recent_repos.limit);
   }
 
-  const heroGreeting = pickPrivateActivityAlias(config.header.greetings, options);
+  const fallbackGreeting = { zh: "很高兴你路过这里", en: "Good to see you here" };
+  const pickedGreeting = pickFromPool(config.header.greetings, fallbackGreeting, options);
+  const heroGreeting = { zh: pickedGreeting.zh.trim(), en: pickedGreeting.en.trim() };
 
   return {
     owner,

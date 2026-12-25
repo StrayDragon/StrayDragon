@@ -38,7 +38,11 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
     expect(cfg.featured.items.find((i) => i.repo === "crystalith")?.logo).toBe(
       "apps/web/public/logo192.png",
     );
-    expect(cfg.header.greetings.length).toBeGreaterThanOrEqual(6);
+    expect(cfg.header.greetings).toEqual([
+      { zh: "很高兴你路过这里", en: "Good to see you here" },
+      { zh: "愿你今天也有好心情", en: "Hope you have a lovely day" },
+      { zh: "愿代码顺畅，灵感常在", en: "Wishing you a calm & bright day" },
+    ]);
     expect(cfg.featured.items.find((i) => i.repo === "scalim")?.logo).toBe(false);
     expect(cfg.featured.items.find((i) => i.repo === "lush-collections")?.logo).toBe(
       "docs/assets/logo.svg",
@@ -190,6 +194,11 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       "  signature: { enabled: false }",
     ].join("\n");
     const parsed = parseProfileYaml(minimal);
+    expect(parsed.header.greetings).toHaveLength(3);
+    expect(parsed.header.greetings[0]).toEqual({
+      zh: "很高兴你路过这里",
+      en: "Good to see you here",
+    });
     expect(parsed.header.show_name).toBe(false);
     expect(parsed.header.show_location).toBe(false);
     expect(parsed.header.show_bio).toBe(false);
@@ -218,5 +227,16 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
 
     const badLimit = defaultYaml.replace("public_limit: 4", "public_limit: 0");
     expect(() => parseProfileYaml(badLimit)).toThrow(ConfigValidationError);
+  });
+
+  test("rejects malformed header.greetings entries (missing en/zh or legacy string)", () => {
+    const legacyString = defaultYaml.replace(
+      '    - zh: "很高兴你路过这里"\n      en: "Good to see you here"',
+      '    - "Good to see you here"',
+    );
+    expect(() => parseProfileYaml(legacyString)).toThrow(ConfigValidationError);
+
+    const emptyEn = defaultYaml.replace('en: "Good to see you here"', 'en: "   "');
+    expect(() => parseProfileYaml(emptyEn)).toThrow(ConfigValidationError);
   });
 });
