@@ -6,8 +6,8 @@
     "timezone": "Asia/Shanghai",
     "weekStart": "sunday"
   },
-  "rawTotal": 20002,
-  "total": 16074,
+  "rawTotal": 20003,
+  "total": 16075,
   "excludedTotal": 3928,
   "hasExclusions": true,
   "peakWeek": {
@@ -488,8 +488,8 @@
     {
       "startDate": "2026-12-20",
       "endDate": "2026-12-25",
-      "total": 39,
-      "rawTotal": 39,
+      "total": 40,
+      "rawTotal": 40,
       "complete": false,
       "dayCount": 6,
       "excludedByWeekThreshold": false
@@ -3081,8 +3081,8 @@
     },
     {
       "date": "2026-12-25",
-      "rawCount": 3,
-      "count": 3,
+      "rawCount": 4,
+      "count": 4,
       "weekday": 5,
       "excluded": false
     }

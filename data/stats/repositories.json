@@ -6,42 +6,42 @@
       "url": "https://github.com/StrayDragon/xylitol",
       "description": "个人 coding agent：TUI 与后台 host 双形态，支持 MCP、工具调用与多会话",
       "stars": 2,
-      "showStars": true
+      "showStars": false
     },
     {
       "repo": "llman-sdd",
       "url": "https://github.com/StrayDragon/llman-sdd",
       "description": "Spec 驱动开发工作流 CLI，把需求写成规格、按规格逐步落地",
       "stars": 1,
-      "showStars": true
+      "showStars": false
     },
     {
       "repo": "llman",
       "url": "https://github.com/StrayDragon/llman",
       "description": "AI 编码工作流 CLI，统一管理提示词与技能，并同步到各 AI 工具",
       "stars": 2,
-      "showStars": true
+      "showStars": false
     },
     {
       "repo": "crystalith",
       "url": "https://github.com/StrayDragon/crystalith",
       "description": "本地优先的笔记研究与提炼应用，基于 RAG 离线可用",
       "stars": 3,
-      "showStars": true
+      "showStars": false
     },
     {
       "repo": "scalim",
       "url": "https://github.com/StrayDragon/scalim",
       "description": "极致省内存的数据流编排框架",
       "stars": 3,
-      "showStars": true
+      "showStars": false
     },
     {
       "repo": "lush-collections",
       "url": "https://github.com/StrayDragon/lush-collections",
       "description": "小而独立的工具包合集，集中维护、独立发布（共 11 包）",
       "stars": 1,
-      "showStars": true
+      "showStars": false
     }
   ],
   "moreProjects": [
