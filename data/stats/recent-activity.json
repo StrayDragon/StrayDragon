@@ -28,6 +28,16 @@
       }
     },
     {
+      "repo": "StrayDragon",
+      "nameWithOwner": "StrayDragon/StrayDragon",
+      "url": "https://github.com/StrayDragon/StrayDragon",
+      "contributionsCount": 20,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      }
+    },
+    {
       "repo": "crystalith",
       "nameWithOwner": "StrayDragon/crystalith",
       "url": "https://github.com/StrayDragon/crystalith",
@@ -36,20 +46,10 @@
         "name": "TypeScript",
         "color": "#3178c6"
       }
-    },
-    {
-      "repo": "StrayDragon",
-      "nameWithOwner": "StrayDragon/StrayDragon",
-      "url": "https://github.com/StrayDragon/StrayDragon",
-      "contributionsCount": 19,
-      "primaryLanguage": {
-        "name": "TypeScript",
-        "color": "#3178c6"
-      }
     }
   ],
   "privateItem": {
-    "alias": "秘密实验中",
+    "alias": "闭关造轮子",
     "hasPrivateContributions": true
   },
   "warnings": []
