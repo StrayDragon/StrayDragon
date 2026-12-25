@@ -38,7 +38,8 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
     expect(cfg.featured.items.find((i) => i.repo === "crystalith")?.logo).toBe(
       "apps/web/public/logo192.png",
     );
-    expect(cfg.featured.items.find((i) => i.repo === "scalim")?.logo).toBe("docs/assets/logo.svg");
+    expect(cfg.header.greetings.length).toBeGreaterThanOrEqual(6);
+    expect(cfg.featured.items.find((i) => i.repo === "scalim")?.logo).toBe(false);
     expect(cfg.featured.items.find((i) => i.repo === "lush-collections")?.logo).toBe(
       "docs/assets/logo.svg",
     );

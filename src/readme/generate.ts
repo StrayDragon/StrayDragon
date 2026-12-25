@@ -90,8 +90,12 @@ function renderPairedUnit(
   return pic;
 }
 
-function buildHeaderAlt(config: ProfileConfig, profile: RawProfileData): string {
-  const parts: string[] = [profile.login];
+function buildHeaderAlt(
+  config: ProfileConfig,
+  profile: RawProfileData,
+  heroGreeting?: string,
+): string {
+  const parts: string[] = [heroGreeting?.trim() || profile.login];
   const identity = [
     config.header.show_name ? profile.name : undefined,
     config.header.show_location ? profile.location : undefined,
@@ -259,7 +263,7 @@ export function generateReadme(params: GenerateReadmeParams): string {
   blocks.push('<div align="center">');
 
   // 1. Header + Optional Header Scene (stitched tightly inside <p> blocks)
-  const headerAlt = buildHeaderAlt(config, profile);
+  const headerAlt = buildHeaderAlt(config, profile, repoStats.heroGreeting);
   const headerRows: string[] = [
     renderResponsiveUnit(owner, repo, imageSha, "assets/generated/header/main", headerAlt),
   ];

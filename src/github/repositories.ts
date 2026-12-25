@@ -136,7 +136,7 @@ export async function fetchTrackedRepositories(
       config.featured.items.map(async (item) => {
         const repoData = repositories[item.repo];
         const branch = defaultBranches.get(item.repo);
-        if (!repoData || !branch) return;
+        if (!repoData || !branch || item.logo === false) return;
         const logo = await fetchRepoLogo(owner, repoData.name, branch, item.logo);
         if (logo) {
           repoData.logo = logo;

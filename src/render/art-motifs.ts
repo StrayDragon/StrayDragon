@@ -212,18 +212,26 @@ export function drawSectionArtMotif(
     doc.add(`<polygon points="57.2,28.8 60.8,28.8 59,31" fill="${c.pandaInk}"/>`);
     doc.add(`<circle cx="50.5" cy="30.8" r="1.8" fill="${c.foxLight}" opacity="0.45"/>`);
     doc.add(`<circle cx="67.5" cy="30.8" r="1.8" fill="${c.foxLight}" opacity="0.45"/>`);
-    // Floating geometric tech spark on upper right
+    // Cute origami daydream thought bubble on upper right (distinct from elk & owl)
     doc.add(`<g class="art-float">`);
     doc.add(
-      `<circle cx="91" cy="20" r="7.5" stroke="${c.wave}" stroke-width="1.05" stroke-dasharray="2.5 3" stroke-opacity="0.7" fill="none"/>`,
+      `<circle cx="78.5" cy="27.5" r="1.7" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.9"/>`,
     );
     doc.add(
-      `<polygon class="art-pulse" points="91,14.5 94.8,20 91,25.5 87.2,20" fill="${c.accentGlow}"/>`,
+      `<circle cx="83" cy="23.5" r="2.5" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.9"/>`,
+    );
+    doc.add(
+      `<polygon points="85,17 90,11 99,10 106,15 104,22 90,23" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="1"/>`,
+    );
+    doc.add(
+      `<polygon points="96,10.5 106,15 104,22 95,22.5" fill="${c.pandaShade}" opacity="0.45"/>`,
+    );
+    // Tiny dreaming bamboo leaf + warm peach star inside cloud
+    doc.add(`<polygon points="92,19 94.5,13.5 97.5,18.5 94.5,20" fill="${c.leafLight}"/>`);
+    doc.add(
+      `<polygon class="art-pulse" points="100.5,14.5 102,16.8 100.5,19 99,16.8" fill="${c.foxMid}"/>`,
     );
     doc.add(`</g>`);
-    doc.add(
-      `<polygon class="art-pulse" points="82,34 83.8,37 82,40 80.2,37" fill="${c.foxLight}"/>`,
-    );
     doc.add(`</g>`);
     return;
   }
@@ -295,51 +303,65 @@ export function drawSectionArtMotif(
   }
 
   if (sectionKey === "recent_activity") {
-    // Origami Little Owl perched on a botanical twig + floating holographic spark
+    // Cozy Round-Faceted Origami Little Owl perched on a mossy branch + crescent moon
     doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
     // Soft water reflection below wave
     doc.add(
-      `<g opacity="0.16" transform="translate(0,104) scale(1,-0.34)">` +
-        `<polygon points="36,52 58,24 80,52" fill="${c.botMid}"/>` +
+      `<g opacity="0.15" transform="translate(0,104) scale(1,-0.34)">` +
+        `<polygon points="38,52 58,26 78,52" fill="${c.foxMid}"/>` +
         `</g>`,
     );
     // Mossy branch + origami leaves resting along wave
     doc.add(
-      `<path d="M 12 52 Q 56 47 104 52" stroke="${c.leafDark}" stroke-width="2.1" stroke-linecap="round" fill="none"/>`,
+      `<path d="M 12 52 Q 56 47 104 52" stroke="${c.leafDark}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`,
     );
-    doc.add(`<polygon points="22,50 14,39 27,44 29,50" fill="${c.leafLight}"/>`);
+    doc.add(`<polygon points="22,50 13,39 27,44 29,50" fill="${c.leafLight}"/>`);
     doc.add(`<polygon points="22,50 27,44 29,50" fill="${c.leafMid}"/>`);
     doc.add(`<polygon points="88,50 98,38 102,48 92,51" fill="${c.leafLight}"/>`);
     doc.add(`<polygon points="88,50 98,38 92,51" fill="${c.leafMid}"/>`);
-    // Faceted Origami Little Owl perched calmly
-    // Body & folded wing
-    doc.add(`<polygon points="44,50 48,30 68,30 72,50" fill="${c.botLight}"/>`);
-    doc.add(`<polygon points="58,30 68,30 72,50 58,50" fill="${c.botMid}" opacity="0.8"/>`);
-    doc.add(`<polygon points="44,50 48,34 56,43 52,50" fill="${c.mountainDark}" opacity="0.55"/>`);
-    doc.add(`<polygon points="72,50 68,34 60,43 64,50" fill="${c.mountainDark}" opacity="0.65"/>`);
-    // Chest diamond plumage
-    doc.add(`<polygon points="58,36 62,43 58,49 54,43" fill="${c.foxCream}" opacity="0.9"/>`);
-    // Owl ear tufts
-    doc.add(`<polygon points="47,26 44,17 53,23" fill="${c.botDark}"/>`);
-    doc.add(`<polygon points="69,26 72,17 63,23" fill="${c.botDark}"/>`);
-    // Faceted owl head
-    doc.add(`<polygon points="46,28 52,21 64,21 70,28 66,35 50,35" fill="${c.botLight}"/>`);
-    doc.add(`<polygon points="58,21 64,21 70,28 66,35 58,35" fill="${c.botMid}" opacity="0.6"/>`);
-    // Expressive bright eyes + tiny warm beak
-    doc.add(`<circle cx="53.5" cy="27.5" r="3.4" fill="${c.botVisor}"/>`);
-    doc.add(`<circle cx="62.5" cy="27.5" r="3.4" fill="${c.botVisor}"/>`);
-    doc.add(`<circle cx="53.5" cy="27.5" r="1.5" fill="${c.accentGlow}"/>`);
-    doc.add(`<circle cx="62.5" cy="27.5" r="1.5" fill="${c.accentGlow}"/>`);
-    doc.add(`<polygon points="58,29.5 60.2,32 58,34 55.8,32" fill="${c.foxMid}"/>`);
-    // Floating geometric tech radar/spark above right
+    // Warm cozy round-faceted Little Owl (high contrast & adorable in both light & dark themes)
+    // Plump oval-faceted body
+    doc.add(`<polygon points="43,48 45,30 58,27 71,30 73,48 65,51 51,51" fill="${c.foxLight}"/>`);
+    doc.add(`<polygon points="58,27 71,30 73,48 65,51 58,51" fill="${c.foxMid}" opacity="0.72"/>`);
+    // Folded cozy origami wings hugging both sides
+    doc.add(`<polygon points="41,45 45,32 51,38 48,49" fill="${c.foxDark}" opacity="0.88"/>`);
+    doc.add(`<polygon points="75,45 71,32 65,38 68,49" fill="${c.foxDark}" opacity="0.92"/>`);
+    // Soft cream belly with delicate feather chevron marks
+    doc.add(`<polygon points="49,49 52,35 64,35 67,49 58,51" fill="${c.foxCream}"/>`);
+    doc.add(
+      `<path d="M 54 41 L 56 43 L 58 41 M 58 41 L 60 43 L 62 41 M 55.5 45.5 L 58 47.5 L 60.5 45.5" stroke="${c.foxMid}" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    );
+    // Tiny cute golden feet gripping the branch
+    doc.add(`<polygon points="52,50 54,52.8 56,50" fill="${c.foxMid}"/>`);
+    doc.add(`<polygon points="60,50 62,52.8 64,50" fill="${c.foxMid}"/>`);
+    // Cute tilted origami ear tufts
+    doc.add(`<polygon points="45,25 41,16 51,21" fill="${c.foxDark}"/>`);
+    doc.add(`<polygon points="71,25 75,16 65,21" fill="${c.foxDark}"/>`);
+    // Wide, friendly faceted owl head
+    doc.add(`<polygon points="44,27 50,19 66,19 72,27 68,35 48,35" fill="${c.foxLight}"/>`);
+    doc.add(`<polygon points="58,19 66,19 72,27 68,35 58,35" fill="${c.foxMid}" opacity="0.55"/>`);
+    // Iconic warm cream heart-shaped facial discs (super readable on dark #0d1117!)
+    doc.add(`<circle cx="53" cy="27.2" r="5.3" fill="${c.foxCream}"/>`);
+    doc.add(`<circle cx="63" cy="27.2" r="5.3" fill="${c.foxCream}"/>`);
+    // Big expressive dark eyes with crisp white catchlights
+    doc.add(`<circle cx="53" cy="27.2" r="2.8" fill="${c.pandaInk}"/>`);
+    doc.add(`<circle cx="63" cy="27.2" r="2.8" fill="${c.pandaInk}"/>`);
+    doc.add(`<circle cx="52.1" cy="26.2" r="1.05" fill="${c.pandaWhite}"/>`);
+    doc.add(`<circle cx="62.1" cy="26.2" r="1.05" fill="${c.pandaWhite}"/>`);
+    // Cute golden diamond beak
+    doc.add(`<polygon points="58,28.8 60.4,31.2 58,33.4 55.6,31.2" fill="${c.foxDark}"/>`);
+    // Gentle floating crescent moon & twinkling star above right (distinct night-owl motif)
     doc.add(`<g class="art-float">`);
     doc.add(
-      `<circle cx="86" cy="20" r="8.5" stroke="${c.wave}" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.72" fill="none"/>`,
+      `<path d="M 90 12 A 6.5 6.5 0 1 0 94 23 A 5.2 5.2 0 1 1 90 12 Z" fill="${c.accentGlow}" opacity="0.92"/>`,
     );
-    doc.add(`<polygon class="art-pulse" points="86,14 90,20 86,26 82,20" fill="${c.accentGlow}"/>`);
+    doc.add(
+      `<polygon class="art-pulse" points="98,13 99.6,15.5 98,18 96.4,15.5" fill="${c.foxLight}"/>`,
+    );
     doc.add(`</g>`);
-    // Tiny secondary twinkle on left
-    doc.add(`<polygon class="art-pulse" points="32,21 34,24 32,27 30,24" fill="${c.foxLight}"/>`);
+    doc.add(
+      `<polygon class="art-pulse" points="31,21 32.8,23.8 31,26.6 29.2,23.8" fill="${c.accentGlow}"/>`,
+    );
     doc.add(`</g>`);
     return;
   }

@@ -12,6 +12,7 @@ function renderHeaderMainSvg(
   profile: RawProfileData,
   theme: Theme,
   viewport: Viewport,
+  heroGreeting?: string,
 ): string {
   const palette = PALETTES[theme];
   const isWide = viewport === "wide";
@@ -19,12 +20,19 @@ function renderHeaderMainSvg(
   const padX = isWide ? LAYOUT.padXWide : LAYOUT.padXNarrow;
   const maxTextW = isWide ? width - padX * 2 - 165 : width - padX * 2;
 
-  const titleSize = isWide ? 56 : 40;
+  const heroTitle = heroGreeting?.trim() || profile.login;
+  const isCjkHero = /[\u4e00-\u9fff]/.test(heroTitle);
+  const heroRole = isCjkHero ? "body" : "display";
+  let titleSize = isWide ? (isCjkHero ? 40 : 46) : isCjkHero ? 28 : 32;
+  const measuredHeroW = ctx.fonts.measureWidth(heroTitle, heroRole, titleSize, "header.greeting");
+  if (measuredHeroW > maxTextW && measuredHeroW > 0) {
+    titleSize = Math.max(22, Math.floor((titleSize * maxTextW) / measuredHeroW));
+  }
   const identitySize = isWide ? 15 : 14;
   const zhSize = isWide ? 20 : 17;
   const enSize = isWide ? 15 : 14;
   const bioSize = isWide ? 14 : 13;
-  const mottoSize = isWide ? 14 : 13;
+  const mottoSize = isWide ? 15 : 14;
 
   const identityParts = [
     ctx.config.header.show_name ? profile.name : undefined,
@@ -101,16 +109,17 @@ function renderHeaderMainSvg(
       ".h-ul{stroke-dasharray:1000;stroke-dashoffset:1000;animation:hDraw 1.05s cubic-bezier(.22,1,.36,1) .15s forwards}",
   );
 
-  // Big italic owner login
+  // Warm random hero greeting / blessing (replaces redundant GitHub sidebar username)
   const titleWidth = drawText(doc, ctx.fonts, {
-    text: profile.login,
-    role: "display",
+    text: heroTitle,
+    role: heroRole,
     fontSize: titleSize,
     x: padX,
     y: titleY,
     fill: palette.inkPrimary,
+    strokeWeight: isCjkHero ? 0.3 : 0.45,
     className: "h-in",
-    contextLabel: "profile.login",
+    contextLabel: "header.greeting",
   });
 
   // Optional header_underline art slot (or hand-drawn curved accent stroke)
@@ -173,6 +182,7 @@ function renderHeaderMainSvg(
       x: padX,
       y: enStartY + idx * (enSize + 8),
       fill: palette.inkSecondary,
+      strokeWeight: 0.22,
       className: "h-in-2",
       contextLabel: "header.tagline_en",
     });
@@ -207,7 +217,8 @@ function renderHeaderMainSvg(
       fontSize: mottoSize,
       x: padX,
       y: mottoStartY + idx * (mottoSize + 8),
-      fill: palette.inkMuted,
+      fill: palette.inkSecondary,
+      strokeWeight: 0.38,
       className: "h-in-3",
       contextLabel: "header.motto",
     });
@@ -219,17 +230,18 @@ function renderHeaderMainSvg(
 export function renderHeaderBlock(
   ctx: RenderContext,
   profile: RawProfileData,
+  heroGreeting?: string,
 ): GeneratedSvgAsset[] {
   const assets: GeneratedSvgAsset[] = [];
 
   for (const theme of ["light", "dark"] as Theme[]) {
     assets.push({
       relPath: `assets/generated/header/main/${theme}.svg`,
-      content: renderHeaderMainSvg(ctx, profile, theme, "wide"),
+      content: renderHeaderMainSvg(ctx, profile, theme, "wide", heroGreeting),
     });
     assets.push({
       relPath: `assets/generated/header/main/narrow-${theme}.svg`,
-      content: renderHeaderMainSvg(ctx, profile, theme, "narrow"),
+      content: renderHeaderMainSvg(ctx, profile, theme, "narrow", heroGreeting),
     });
 
     // Optional clickable blog link pill (disabled by default to avoid duplicating GitHub sidebar)

@@ -142,6 +142,7 @@ export interface RecentRepoStat {
 
 export interface RepositoriesStats {
   owner: string;
+  heroGreeting?: string;
   featured: NormalizedFeaturedItem[];
   moreProjects: NormalizedCategory[];
   languages: LanguageStat[];

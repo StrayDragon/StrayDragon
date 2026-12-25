@@ -291,6 +291,27 @@ describe("Repository stats & AC-02 hiding public repos", () => {
     expect(stats.recentRepos.some((r) => r.repo === "dify-openapi")).toBe(false);
     expect(stats.languages.length).toBeGreaterThan(0);
   });
+
+  test("scalim logo: false suppresses cached repo logo and header.greetings selects heroGreeting", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    const rawRepos = makeFixtureRepositories();
+    const scalim = rawRepos.repositories.scalim;
+    if (!scalim) throw new Error("missing scalim");
+    rawRepos.repositories.scalim = {
+      ...scalim,
+      logo: {
+        mediaType: "image/svg+xml",
+        data: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
+        sourcePath: "docs/assets/logo.svg",
+      },
+    };
+
+    const statsA = computeRepositoryStats(rawRepos, cfg, "StrayDragon", { seed: "greet-1" });
+    const statsB = computeRepositoryStats(rawRepos, cfg, "StrayDragon", { seed: "greet-1" });
+    expect(statsA.featured.find((i) => i.repo === "scalim")?.logo).toBeUndefined();
+    expect(statsA.heroGreeting).toBe(statsB.heroGreeting);
+    expect(cfg.header.greetings).toContain(statsA.heroGreeting ?? "");
+  });
 });
 
 describe("Recent activity stats & private contribution sanitization", () => {

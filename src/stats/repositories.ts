@@ -1,6 +1,7 @@
 import { getVisibleProjectRepos } from "../config/load.ts";
 import { type ProfileConfig, slugifyCategory } from "../config/schema.ts";
 import { StatsError } from "./ignore.ts";
+import { type ComputeRecentActivityOptions, pickPrivateActivityAlias } from "./recent-activity.ts";
 import type {
   LanguageStat,
   NormalizedCategory,
@@ -24,6 +25,7 @@ export function computeRepositoryStats(
   raw: RawRepositoriesFile,
   config: ProfileConfig,
   owner: string,
+  options?: ComputeRecentActivityOptions,
 ): RepositoriesStats {
   const warnings: string[] = [];
 
@@ -65,7 +67,7 @@ export function computeRepositoryStats(
         description: item.description,
         stars: meta.stargazerCount,
         showStars: config.featured.show_stars,
-        ...(meta.logo ? { logo: meta.logo } : {}),
+        ...(item.logo !== false && meta.logo ? { logo: meta.logo } : {}),
       });
     }
   }
@@ -155,8 +157,11 @@ export function computeRepositoryStats(
       .slice(0, config.auto.recent_repos.limit);
   }
 
+  const heroGreeting = pickPrivateActivityAlias(config.header.greetings, options);
+
   return {
     owner,
+    heroGreeting,
     featured,
     moreProjects,
     languages,

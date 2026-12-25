@@ -33,7 +33,9 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     const rawRepos = makeFixtureRepositories();
     const rawRecent = makeFixtureRecentActivity();
     const contributionStats = computeContributionStats(rawContribs, config.ignore);
-    const repoStats = computeRepositoryStats(rawRepos, config, "StrayDragon");
+    const repoStats = computeRepositoryStats(rawRepos, config, "StrayDragon", {
+      seed: "render-hero-seed",
+    });
     const recentActivityStats = computeRecentActivityStats(rawRecent, config, {
       seed: "render-test-seed",
     });
@@ -103,6 +105,8 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(featuredHeading?.content).toContain("art-wave");
     expect(featuredHeading?.content).toContain("art-float");
     expect(featuredHeading?.content).toContain("prefers-reduced-motion:reduce");
+    expect(featuredHeading?.content).toContain('stroke-linejoin="round" paint-order="stroke fill"');
+    expect(headerLight?.content).toContain('stroke-linejoin="round" paint-order="stroke fill"');
 
     // Default config disables sections.year (GitHub native graph suffices)
     expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/year/"))).toBe(false);
@@ -151,6 +155,14 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
       expect(
         fonts.measureWidth(alias, "body", 14, "recent_activity.private_aliases"),
       ).toBeGreaterThan(0);
+    }
+
+    // Every configured header greeting must shape cleanly with zero missing (.notdef) glyphs
+    for (const greeting of config.header.greetings) {
+      const role = /[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]/.test(greeting)
+        ? "body"
+        : "display";
+      expect(fonts.measureWidth(greeting, role, 42, "header.greetings")).toBeGreaterThan(0);
     }
 
     // Short Chinese category title ("其他") is compact and horizontally centered

@@ -108,6 +108,15 @@ const defaultAutoSubConfig = {
   limit: 3,
 };
 
+export const DEFAULT_HEADER_GREETINGS = [
+  "Good to see you here",
+  "Hope you have a lovely day",
+  "Wishing you a calm & bright day",
+  "很高兴你路过这里",
+  "愿你今天也有好心情",
+  "愿代码顺畅，灵感常在",
+] as const;
+
 export const DEFAULT_PRIVATE_ACTIVITY_ALIASES = [
   "一些小点子",
   "小记录",
@@ -127,6 +136,11 @@ export const profileConfigSchema = z
   .strictObject({
     version: z.literal(1),
     header: z.strictObject({
+      greetings: z
+        .array(z.string().trim().min(1, "页头问候语不能为空"))
+        .min(1, "页头问候语池至少需要 1 条")
+        .optional()
+        .default([...DEFAULT_HEADER_GREETINGS]),
       tagline_zh: z.string().trim().min(1, "中文介绍不能为空"),
       tagline_en: z.string().trim().min(1, "英文介绍不能为空"),
       motto: z.string().trim().min(1, "座右铭不能为空"),
@@ -191,7 +205,7 @@ export const profileConfigSchema = z
         z.strictObject({
           repo: repoNameSchema,
           description: z.string().trim().min(1, "主推项目简介不能为空"),
-          logo: repoRelativePathSchema.optional(),
+          logo: z.union([repoRelativePathSchema, z.literal(false)]).optional(),
         }),
       ),
     }),

@@ -1,9 +1,16 @@
 version: 1
 
 # ---------- 定制内容 ----------
-# 页头大字取仓库所有者登录名；与 GitHub 左侧栏重复的显示名、地点、bio、博客链接默认关闭。
+# 页头大字从 greetings 随机抽取问候/祝福（避免与 GitHub 左侧栏用户名重复）；显示名、地点、bio、博客链接默认关闭。
 # 项目只写仓库名；所有者由 Actions 上下文补齐；显示名取仓库名。
 header:
+  greetings:
+    - "Good to see you here"
+    - "Hope you have a lovely day"
+    - "Wishing you a calm & bright day"
+    - "很高兴你路过这里"
+    - "愿你今天也有好心情"
+    - "愿代码顺畅，灵感常在"
   tagline_zh: "后端 / AI Agent 工程师 —— Python、Rust 与 LLM 工具"
   tagline_en: "A backend / AI Agent engineer — Python, Rust, and LLM tooling"
   motto: "Stay hungry, stay foolish"
@@ -59,7 +66,7 @@ featured:
       logo: "apps/web/public/logo192.png"
     - repo: "scalim"
       description: "极致省内存的数据流编排框架"
-      logo: "docs/assets/logo.svg"
+      logo: false
     - repo: "lush-collections"
       description: "小而独立的工具包合集，集中维护、独立发布（共 11 包）"
       logo: "docs/assets/logo.svg"

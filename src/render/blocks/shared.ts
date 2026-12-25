@@ -83,10 +83,11 @@ export function drawSectionHeading(
     const subW = drawText(doc, ctx.fonts, {
       text: subtitle,
       role: "display",
-      fontSize: isWide ? 14 : 12,
+      fontSize: isWide ? 15 : 13,
       x: subX,
       y: baselineY,
-      fill: palette.inkMuted,
+      fill: palette.inkSecondary,
+      strokeWeight: 0.38,
       contextLabel: `labels.${sectionKey}.subtitle`,
     });
     subtitleEndX = subX + subW;
@@ -147,6 +148,7 @@ export function renderPillLink(
     y: height / 2 + 5,
     fill: accent ? palette.accentText : palette.inkPrimary,
     align: "center",
+    strokeWeight: 0.22,
     contextLabel,
   });
 

@@ -10,6 +10,8 @@ export interface DrawTextOptions {
   fill: string;
   align?: "left" | "center" | "right";
   className?: string;
+  /** Optional optical stroke reinforcement in CSS px (useful for thin italic/mono English text). */
+  strokeWeight?: number;
   contextLabel: string;
 }
 
@@ -37,8 +39,12 @@ export function drawText(doc: SvgDocument, fonts: FontRegistry, opts: DrawTextOp
       const scale = opts.fontSize / glyph.upem;
       const gx = cursorX + glyph.xOffset;
       const gy = opts.y - glyph.yOffset;
+      const swAttr =
+        opts.strokeWeight && opts.strokeWeight > 0 && scale > 0
+          ? ` stroke-width="${r2(opts.strokeWeight / scale)}"`
+          : "";
       uses.push(
-        `<use href="#${defId}" transform="translate(${r2(gx)},${r2(gy)}) scale(${r6(scale)},${r6(-scale)})"/>`,
+        `<use href="#${defId}" transform="translate(${r2(gx)},${r2(gy)}) scale(${r6(scale)},${r6(-scale)})"${swAttr}/>`,
       );
     }
     cursorX += glyph.xAdvance;
@@ -46,7 +52,11 @@ export function drawText(doc: SvgDocument, fonts: FontRegistry, opts: DrawTextOp
 
   if (uses.length > 0) {
     const cls = opts.className ? ` class="${opts.className}"` : "";
-    doc.add(`<g${cls} fill="${opts.fill}">${uses.join("")}</g>`);
+    const strokeGroupAttrs =
+      opts.strokeWeight && opts.strokeWeight > 0
+        ? ` stroke="${opts.fill}" stroke-linejoin="round" paint-order="stroke fill"`
+        : "";
+    doc.add(`<g${cls} fill="${opts.fill}"${strokeGroupAttrs}>${uses.join("")}</g>`);
   }
 
   return run.widthPx;

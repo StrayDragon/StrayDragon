@@ -27,7 +27,7 @@ function renderPublicActivityCapsule(
 ): string {
   const palette = PALETTES[theme];
   const fontSize = 14;
-  const langSize = 12;
+  const langSize = 13;
   const dotRadius = 3.6;
   const padLeft = 14;
   const padRight = 15;
@@ -84,6 +84,7 @@ function renderPublicActivityCapsule(
     x: repoX,
     y: height / 2 + 5,
     fill: palette.inkPrimary,
+    strokeWeight: 0.22,
     contextLabel: `recent_activity.public[${item.nameWithOwner}].repo`,
   });
 
@@ -94,7 +95,8 @@ function renderPublicActivityCapsule(
       fontSize: langSize,
       x: repoX + repoW + langGap,
       y: height / 2 + 4.5,
-      fill: palette.inkMuted,
+      fill: palette.inkSecondary,
+      strokeWeight: 0.28,
       contextLabel: `recent_activity.public[${item.nameWithOwner}].lang`,
     });
   }

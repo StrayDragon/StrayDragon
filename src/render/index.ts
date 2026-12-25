@@ -48,7 +48,7 @@ export function renderAllBlocks(params: {
 
   const assets: GeneratedSvgAsset[] = [];
 
-  assets.push(...renderHeaderBlock(ctx, params.profile));
+  assets.push(...renderHeaderBlock(ctx, params.profile, params.repoStats.heroGreeting));
 
   const headerScene = renderHeaderSceneBlock(ctx);
   assets.push(...headerScene.assets);
