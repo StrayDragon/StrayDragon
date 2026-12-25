@@ -2,12 +2,12 @@
   "owner": "StrayDragon",
   "window": {
     "from": "2025-12-21",
-    "to": "2026-12-24",
+    "to": "2026-12-25",
     "timezone": "Asia/Shanghai",
     "weekStart": "sunday"
   },
-  "rawTotal": 19999,
-  "total": 18386,
+  "rawTotal": 20001,
+  "total": 18388,
   "excludedTotal": 1613,
   "hasExclusions": true,
   "peakWeek": {
@@ -487,11 +487,11 @@
     },
     {
       "startDate": "2026-12-20",
-      "endDate": "2026-12-24",
-      "total": 36,
-      "rawTotal": 36,
+      "endDate": "2026-12-25",
+      "total": 38,
+      "rawTotal": 38,
       "complete": false,
-      "dayCount": 5,
+      "dayCount": 6,
       "excludedByWeekThreshold": false
     }
   ],
@@ -3077,6 +3077,13 @@
       "rawCount": 13,
       "count": 13,
       "weekday": 4,
+      "excluded": false
+    },
+    {
+      "date": "2026-12-25",
+      "rawCount": 2,
+      "count": 2,
+      "weekday": 5,
       "excluded": false
     }
   ],
