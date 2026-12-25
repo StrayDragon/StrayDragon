@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { loadProfileConfig } from "../src/config/load.ts";
+import { listGeneratedFilesAtCommit } from "../src/readme/diff.ts";
 import {
   generateReadme,
   IMAGE_SHA_PLACEHOLDER,
@@ -572,5 +573,12 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(pathsBlock).not.toContain("assets/generated");
     expect(pathsBlock).not.toContain("data/raw");
     expect(pathsBlock).not.toContain("data/stats");
+  });
+
+  test("listGeneratedFilesAtCommit preserves UTF-8 Chinese paths without Git octal escaping", () => {
+    const files = listGeneratedFilesAtCommit(process.cwd(), "HEAD");
+    expect(files).not.toBeNull();
+    expect(files).toContain("assets/generated/more-projects/cat-其他/light.svg");
+    expect(files?.some((f) => f.includes("\\345"))).toBe(false);
   });
 });

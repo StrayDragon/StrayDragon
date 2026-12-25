@@ -58,10 +58,19 @@ function readHeadFile(repoRoot: string, relPath: string): string | null {
 }
 
 export function listGeneratedFilesAtCommit(repoRoot: string, commitSha: string): string[] | null {
-  const res = runGit(repoRoot, ["ls-tree", "-r", "--name-only", commitSha, "assets/generated"]);
+  const res = runGit(repoRoot, [
+    "-c",
+    "core.quotepath=false",
+    "ls-tree",
+    "-r",
+    "--name-only",
+    "-z",
+    commitSha,
+    "assets/generated",
+  ]);
   if (!res.ok) return null;
   return res.stdout
-    .split("\n")
+    .split("\0")
     .map((s) => s.trim())
     .filter(Boolean)
     .sort();
