@@ -2,7 +2,6 @@ import type { ProfileConfig } from "../config/schema.ts";
 import type { GeneratedSvgAsset } from "../render/blocks/shared.ts";
 import type { RenderAllResult } from "../render/index.ts";
 import { escapeXml } from "../render/svg.ts";
-import { LAYOUT } from "../render/tokens.ts";
 import type { ContributionsStats, RawProfileData, RepositoriesStats } from "../stats/types.ts";
 
 export const IMAGE_SHA_PLACEHOLDER = "__IMAGE_SHA__";
@@ -31,8 +30,10 @@ function rawAssetUrl(owner: string, repo: string, sha: string, relPath: string):
 }
 
 /**
- * Renders a responsive (wide + narrow <= 600px) themed unit as a single 4-layer <picture>
- * (narrow-dark -> narrow-light -> wide-dark -> wide-light fallback) per PRD section 8.
+ * Renders a full-width themed unit as a 2-layer <picture> with width="100%".
+ * Uses ONLY pure (prefers-color-scheme: dark) without (max-width: ...) compound queries,
+ * because GitHub's <themed-picture> rewrites compound dark media queries to "all" in Dark
+ * theme, which would otherwise stretch 480px narrow-dark SVGs to desktop width (1.73x).
  * Always emitted on ONE single line (zero internal newlines) so GFM never splits outer <a> links.
  */
 function renderResponsiveUnit(
@@ -43,14 +44,11 @@ function renderResponsiveUnit(
   alt: string,
   href?: string,
 ): string {
-  const bp = LAYOUT.breakpointMaxWidth;
   const escapedAlt = escapeXml(alt);
-  const nd = rawAssetUrl(owner, repo, sha, `${unitDir}/narrow-dark.svg`);
-  const nl = rawAssetUrl(owner, repo, sha, `${unitDir}/narrow-light.svg`);
   const d = rawAssetUrl(owner, repo, sha, `${unitDir}/dark.svg`);
   const l = rawAssetUrl(owner, repo, sha, `${unitDir}/light.svg`);
 
-  const pic = `<picture><source media="(max-width: ${bp}px) and (prefers-color-scheme: dark)" srcset="${nd}"><source media="(max-width: ${bp}px) and (prefers-color-scheme: light)" srcset="${nl}"><source media="(prefers-color-scheme: dark)" srcset="${d}"><img src="${l}" alt="${escapedAlt}" width="100%"></picture>`;
+  const pic = `<picture><source media="(prefers-color-scheme: dark)" srcset="${d}"><img src="${l}" alt="${escapedAlt}" width="100%"></picture>`;
 
   if (href) {
     const escapedHref = escapeXml(href);
@@ -117,6 +115,97 @@ function buildYearAlt(config: ProfileConfig, stats: ContributionsStats): string 
     parts.push("已排除部分统计");
   }
   return parts.join("，");
+}
+
+/**
+ * Builds a collapsed, text-only semantic index at the bottom of README.md for
+ * search engines and AI/LLM crawlers (GEO), without adding visual clutter or images.
+ */
+function buildGeoTextIndex(params: GenerateReadmeParams): string {
+  const { owner, config, profile, contributionStats, repoStats } = params;
+  const lines: string[] = [];
+
+  lines.push("<details>");
+  lines.push("<summary>Text version / 纯文本索引</summary>");
+  lines.push("");
+  lines.push(`### ${profile.login}`);
+  lines.push("");
+
+  const identity = [
+    config.header.show_name ? profile.name : undefined,
+    config.header.show_location ? profile.location : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (identity) {
+    lines.push(identity);
+    lines.push("");
+  }
+
+  lines.push(config.header.tagline_zh);
+  lines.push("");
+  lines.push(config.header.tagline_en);
+  lines.push("");
+
+  if (config.header.show_bio && profile.bio) {
+    lines.push(profile.bio);
+    lines.push("");
+  }
+
+  lines.push(`> ${config.header.motto}`);
+
+  if (config.sections.featured && repoStats.featured.length > 0) {
+    lines.push("");
+    lines.push(`#### ${config.labels.featured}`);
+    lines.push("");
+    for (const item of repoStats.featured) {
+      const starPart = item.showStars ? ` (${item.stars.toLocaleString("en-US")} stars)` : "";
+      lines.push(`- [${item.repo}](${item.url}) — ${item.description}${starPart}`);
+    }
+  }
+
+  if (config.sections.more_projects && repoStats.moreProjects.length > 0) {
+    lines.push("");
+    lines.push(`#### ${config.labels.more_projects}`);
+    lines.push("");
+    for (const cat of repoStats.moreProjects) {
+      const repoLinks = cat.repos.map((r) => `[${r.repo}](${r.url})`).join(", ");
+      lines.push(`- **${cat.title}**: ${repoLinks}`);
+    }
+  }
+
+  if (config.sections.year && contributionStats) {
+    lines.push("");
+    lines.push(`#### ${config.labels.year}`);
+    lines.push("");
+    const yearParts: string[] = [
+      `${contributionStats.window.from} ~ ${contributionStats.window.to}`,
+      `共 ${contributionStats.total.toLocaleString("en-US")} 次贡献`,
+    ];
+    if (contributionStats.peakWeek) {
+      yearParts.push(
+        `最高完整周 ${contributionStats.peakWeek.total.toLocaleString("en-US")} 次（${contributionStats.peakWeek.startDate} 起）`,
+      );
+    }
+    if (config.ignore.show_note && contributionStats.hasExclusions) {
+      yearParts.push("已排除部分统计");
+    }
+    lines.push(yearParts.join("，"));
+  }
+
+  lines.push("");
+  lines.push("#### Links");
+  lines.push("");
+  if (config.links.blog.show) {
+    lines.push(`- ${config.links.blog.label}: ${profile.blog}`);
+  }
+  lines.push(`- ${config.links.email.label}: ${config.links.email.address}`);
+  const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
+  lines.push(`- [${config.links.awesome_stars.label}](${awesomeUrl})`);
+  lines.push("");
+  lines.push("</details>");
+
+  return lines.join("\n");
 }
 
 export function generateReadme(params: GenerateReadmeParams): string {
@@ -272,6 +361,7 @@ export function generateReadme(params: GenerateReadmeParams): string {
   }
 
   blocks.push("</div>");
+  blocks.push(buildGeoTextIndex(params));
   return `${blocks.join("\n\n")}\n`;
 }
 

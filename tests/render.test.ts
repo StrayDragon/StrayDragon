@@ -131,12 +131,24 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
 
     validateReadmeOutput(readme, run1.assets, "StrayDragon", "StrayDragon", testSha);
 
-    // Single <picture> per unit: 4-layer responsive & 2-layer paired, zero #gh-*-mode-only fragments
+    // Pure 2-layer <picture> per unit (no compound max-width media queries that break GitHub <themed-picture> in Dark mode)
     expect(readme).not.toContain("#gh-dark-mode-only");
     expect(readme).not.toContain("#gh-light-mode-only");
-    expect(readme).toContain('media="(max-width: 600px) and (prefers-color-scheme: dark)"');
-    expect(readme).toContain('media="(max-width: 600px) and (prefers-color-scheme: light)"');
+    expect(readme).not.toContain("max-width: 600px");
     expect(readme).toContain('media="(prefers-color-scheme: dark)"');
+
+    // Seamless transparent SVG canvas (no off-white #fbfbf8 or full-bleed dot-grid box)
+    expect(headerLight?.content).not.toContain("#fbfbf8");
+    expect(headerLight?.content).not.toContain("dot-grid");
+
+    // Default config hides star counts
+    expect(readme).not.toContain(" stars）");
+    expect(readme).not.toContain(" stars)");
+
+    // Collapsed pure-text GEO / crawler index at bottom
+    expect(readme).toContain("<details>");
+    expect(readme).toContain("<summary>Text version / 纯文本索引</summary>");
+    expect(readme).toContain("- [xylitol](https://github.com/StrayDragon/xylitol)");
     // Single-line clickable project links (GFM preserves <a> around single-line <picture>)
     expect(readme).toContain('<a href="https://github.com/StrayDragon/xylitol"><picture>');
     // Non-responsive 2-layer <picture> for chips/pills (no max-width media query)

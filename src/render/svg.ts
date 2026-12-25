@@ -1,4 +1,4 @@
-import { LAYOUT, type ThemePalette } from "./tokens.ts";
+import type { ThemePalette } from "./tokens.ts";
 
 export function r2(n: number): string {
   const rounded = Math.round(n * 100) / 100;
@@ -54,23 +54,17 @@ export class SvgDocument {
     this.elements.push(markup);
   }
 
-  addDotCanvas(palette: ThemePalette): void {
-    this.addDef(
-      "dot-grid",
-      `<pattern id="dot-grid" width="${LAYOUT.dotGridSpacing}" height="${LAYOUT.dotGridSpacing}" patternUnits="userSpaceOnUse"><circle cx="${LAYOUT.dotGridSpacing / 2}" cy="${LAYOUT.dotGridSpacing / 2}" r="${LAYOUT.dotGridRadius}" fill="${palette.canvasDot}"/></pattern>`,
-    );
-    this.add(
-      `<rect x="0" y="0" width="${r2(this.width)}" height="${r2(this.height)}" fill="${palette.canvasBg}"/>`,
-    );
-    this.add(
-      `<rect x="0" y="0" width="${r2(this.width)}" height="${r2(this.height)}" fill="url(#dot-grid)"/>`,
-    );
+  /**
+   * Keeps the SVG canvas transparent so adjacent SVG units blend seamlessly
+   * with GitHub's native light (#ffffff) and dark (#0d1117 / dimmed) backgrounds
+   * with zero rectangular seams or color mismatches.
+   */
+  addDotCanvas(_palette: ThemePalette): void {
+    // Intentionally transparent
   }
 
-  addPlainCanvas(fill: string): void {
-    this.add(
-      `<rect x="0" y="0" width="${r2(this.width)}" height="${r2(this.height)}" fill="${fill}"/>`,
-    );
+  addPlainCanvas(_fill: string): void {
+    // Intentionally transparent
   }
 
   toString(): string {

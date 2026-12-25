@@ -21,7 +21,7 @@ export interface ThemePalette {
 
 export const PALETTES: Record<Theme, ThemePalette> = {
   light: {
-    canvasBg: "#fbfbf8",
+    canvasBg: "#ffffff",
     canvasDot: "#e3e6ec",
     inkPrimary: "#1f2328",
     inkSecondary: "#4b5260",

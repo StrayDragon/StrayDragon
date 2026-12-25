@@ -33,7 +33,7 @@ sections:
   year: true
 
 featured:
-  show_stars: true
+  show_stars: false
   items:
     - repo: "xylitol"
       description: "个人 coding agent：TUI 与后台 host 双形态，支持 MCP、工具调用与多会话"

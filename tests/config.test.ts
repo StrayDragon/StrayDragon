@@ -23,6 +23,7 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       { unit: "day", gt: 200, reason: "排除单日异常提交尖峰（> 200）" },
       { unit: "week", gt: 1000, reason: "排除单周异常提交尖峰（> 1000）" },
     ]);
+    expect(cfg.featured.show_stars).toBe(false);
     expect(cfg.featured.items).toHaveLength(6);
     expect(cfg.more_projects.categories).toHaveLength(5);
 
