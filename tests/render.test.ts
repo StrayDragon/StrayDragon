@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { loadProfileConfig } from "../src/config/load.ts";
-import { generateReadme, validateReadmeOutput } from "../src/readme/generate.ts";
+import {
+  generateReadme,
+  IMAGE_SHA_PLACEHOLDER,
+  ReadmeError,
+  validateReadmeOutput,
+} from "../src/readme/generate.ts";
 import { FontRegistry, RenderError } from "../src/render/fonts.ts";
 import { renderAllBlocks } from "../src/render/index.ts";
 import { computeContributionStats } from "../src/stats/ignore.ts";
@@ -485,14 +490,58 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(() => fonts.shape("Test \uE000", "body", 16, "header.tagline_zh")).toThrow(RenderError);
   });
 
-  test("AC-15 & AC-20: workflow has minimal permissions, concurrency, no METRICS_TOKEN, no --force, legacy files untouched", () => {
+  test("validateReadmeOutput rejects unpinned __IMAGE_SHA__ placeholder by default", () => {
+    const config = loadProfileConfig("data/profile.yml");
+    const profile = makeFixtureProfile();
+    const rawContribs = makeBaselineContributionsFixture();
+    const rawRepos = makeFixtureRepositories();
+    const contributionStats = computeContributionStats(rawContribs, config.ignore);
+    const repoStats = computeRepositoryStats(rawRepos, config, "StrayDragon", {
+      seed: "placeholder-guard-seed",
+    });
+    const rendered = renderAllBlocks({
+      config,
+      profile,
+      contributionStats,
+      repoStats,
+      fonts,
+      artRootDir: "assets/art",
+    });
+    const unpinnedReadme = generateReadme({
+      owner: "StrayDragon",
+      repo: "StrayDragon",
+      imageSha: IMAGE_SHA_PLACEHOLDER,
+      config,
+      profile,
+      contributionStats,
+      repoStats,
+      artState: rendered.artState,
+    });
+    expect(() =>
+      validateReadmeOutput(
+        unpinnedReadme,
+        rendered.assets,
+        "StrayDragon",
+        "StrayDragon",
+        IMAGE_SHA_PLACEHOLDER,
+      ),
+    ).toThrow(ReadmeError);
+  });
+
+  test("AC-15 & AC-20: workflow has minimal permissions, concurrency, idempotent SHA guard, no METRICS_TOKEN, no --force, legacy main.yml removed", () => {
     const wf = readFileSync(".github/workflows/profile-readme.yml", "utf8");
     expect(wf).toContain("contents: write");
     expect(wf).toContain("GITHUB_TOKEN");
     expect(wf).toContain("concurrency:");
     expect(wf).toContain("timeout-minutes: 10");
+    expect(wf).toContain("fetch-depth: 0");
+    expect(wf).toContain("head_readme_sha_valid");
+    expect(wf).toContain("latest_assets_sha");
+    expect(wf).toContain("git checkout -- README.md");
+    expect(wf).toContain('bun run pin --sha "$TARGET_SHA"');
     expect(wf).not.toContain("METRICS_TOKEN");
     expect(wf).not.toContain("--force");
+    expect(existsSync(".github/workflows/main.yml")).toBe(false);
     const pathsBlock = wf.split("permissions:")[0] ?? "";
     expect(pathsBlock).not.toContain("README.md");
     expect(pathsBlock).not.toContain("assets/generated");

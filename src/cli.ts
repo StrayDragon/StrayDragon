@@ -7,7 +7,11 @@ import { fetchContributionsGraphql, fetchPublicCalendarPage } from "./github/con
 import { fetchPublicProfile } from "./github/profile.ts";
 import { fetchRecentActivityGraphql } from "./github/recent-activity.ts";
 import { fetchTrackedRepositories } from "./github/repositories.ts";
-import { compareVisibleDiffWithHead, extractCurrentImageSha } from "./readme/diff.ts";
+import {
+  compareVisibleDiffWithHead,
+  extractCurrentImageSha,
+  listGeneratedFilesAtCommit,
+} from "./readme/diff.ts";
 import { generateReadme, IMAGE_SHA_PLACEHOLDER, validateReadmeOutput } from "./readme/generate.ts";
 import { FontRegistry } from "./render/fonts.ts";
 import { renderAllBlocks } from "./render/index.ts";
@@ -260,7 +264,26 @@ async function runRender(repoRoot: string, args: CliArgs) {
       artState: rendered.artState,
     });
 
-    validateReadmeOutput(readme, rendered.assets, owner, repo, effectiveSha);
+    validateReadmeOutput(readme, rendered.assets, owner, repo, effectiveSha, {
+      allowPlaceholder: effectiveSha === IMAGE_SHA_PLACEHOLDER,
+    });
+    if (args.sha) {
+      const committedFiles = listGeneratedFilesAtCommit(repoRoot, args.sha);
+      if (!committedFiles) {
+        throw new Error(
+          `[pin] 无法在 Git 提交 ${args.sha} 中读取 assets/generated，已中止写入 README.md`,
+        );
+      }
+      const committedSet = new Set(committedFiles);
+      const missing = rendered.assets
+        .map((a) => a.relPath)
+        .filter((relPath) => !committedSet.has(relPath));
+      if (missing.length > 0) {
+        throw new Error(
+          `[pin] 提交 ${args.sha} 缺少 ${missing.length} 个 README 引用的资源（如 ${missing[0]}），已中止写入 README.md`,
+        );
+      }
+    }
     writeFileSync(join(repoRoot, "README.md"), readme, "utf8");
 
     const maxBytes = Math.max(...rendered.assets.map((a) => Buffer.byteLength(a.content, "utf8")));
@@ -273,11 +296,11 @@ async function runRender(repoRoot: string, args: CliArgs) {
 }
 
 async function runPin(repoRoot: string, args: CliArgs) {
-  if (!args.sha) {
-    throw new Error("[pin] 必须传入 --sha <commit-sha>");
+  if (!args.sha || !/^[0-9a-f]{7,40}$/i.test(args.sha)) {
+    throw new Error(`[pin] 必须传入合法的 --sha <commit-sha>，收到: ${args.sha ?? "(空)"}`);
   }
   await runRender(repoRoot, { ...args, sha: args.sha });
-  console.log(`[pin] README.md 已锁定图片提交号: ${args.sha}`);
+  console.log(`[pin] README.md 已锁定并校验图片提交号: ${args.sha}`);
 }
 
 async function runCheckDiff(repoRoot: string, args: CliArgs) {

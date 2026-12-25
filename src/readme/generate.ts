@@ -485,9 +485,20 @@ export function validateReadmeOutput(
   owner: string,
   repo: string,
   imageSha: string,
+  options?: { allowPlaceholder?: boolean },
 ): void {
   if (readme.includes("github-metrics.svg")) {
     throw new ReadmeError("[readme] 新 README 禁止嵌入旧的 github-metrics.svg");
+  }
+
+  const allowPlaceholder = options?.allowPlaceholder ?? false;
+  if (!allowPlaceholder) {
+    if (imageSha === IMAGE_SHA_PLACEHOLDER || !/^[0-9a-f]{7,40}$/i.test(imageSha)) {
+      throw new ReadmeError(`[readme] 无效或未锁定的图片提交号 SHA: ${imageSha}`);
+    }
+    if (readme.includes(IMAGE_SHA_PLACEHOLDER)) {
+      throw new ReadmeError("[readme] README 中残留未替换的 __IMAGE_SHA__ 占位符");
+    }
   }
 
   const assetSet = new Set(assets.map((a) => a.relPath));

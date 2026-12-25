@@ -33,7 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -55,41 +55,63 @@ jobs:
           IMAGES_CHANGED=$(echo "$DIFF_JSON" | bun -e 'const d = JSON.parse(await Bun.stdin.text()); console.log(d.imagesChanged);')
           README_CHANGED=$(echo "$DIFF_JSON" | bun -e 'const d = JSON.parse(await Bun.stdin.text()); console.log(d.readmeChanged);')
           HEAD_IMAGE_SHA=$(echo "$DIFF_JSON" | bun -e 'const d = JSON.parse(await Bun.stdin.text()); console.log(d.headImageSha ?? "");')
+          LATEST_ASSETS_SHA=$(echo "$DIFF_JSON" | bun -e 'const d = JSON.parse(await Bun.stdin.text()); console.log(d.latestAssetsSha ?? "");')
+          HEAD_README_SHA_VALID=$(echo "$DIFF_JSON" | bun -e 'const d = JSON.parse(await Bun.stdin.text()); console.log(d.headReadmeShaValid);')
           echo "images_changed=$IMAGES_CHANGED" >> "$GITHUB_OUTPUT"
           echo "readme_changed=$README_CHANGED" >> "$GITHUB_OUTPUT"
           echo "head_image_sha=$HEAD_IMAGE_SHA" >> "$GITHUB_OUTPUT"
+          echo "latest_assets_sha=$LATEST_ASSETS_SHA" >> "$GITHUB_OUTPUT"
+          echo "head_readme_sha_valid=$HEAD_README_SHA_VALID" >> "$GITHUB_OUTPUT"
 
-      - name: Short-circuit when no visible diff
-        if: steps.diff.outputs.images_changed == 'false' && steps.diff.outputs.readme_changed == 'false'
+      - name: Short-circuit when no visible diff and README SHA is valid
+        if: steps.diff.outputs.images_changed == 'false' && steps.diff.outputs.readme_changed == 'false' && steps.diff.outputs.head_readme_sha_valid == 'true'
         run: |
           {
             echo "## Profile README Refresh Summary"
-            echo "- Status: No visible changes in `assets/generated/**` or `README.md`."
+            echo "- Status: No visible changes in `assets/generated/**` or `README.md` (pinned SHA verified)."
             echo "- Commits created: 0"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Configure git identity
-        if: steps.diff.outputs.images_changed == 'true' || steps.diff.outputs.readme_changed == 'true'
+        if: steps.diff.outputs.images_changed == 'true' || steps.diff.outputs.readme_changed == 'true' || steps.diff.outputs.head_readme_sha_valid == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Commit README-only update (reuse existing image SHA)
-        if: steps.diff.outputs.images_changed == 'false' && steps.diff.outputs.readme_changed == 'true'
+      - name: Commit README-only update or self-heal stale SHA (idempotent)
+        if: steps.diff.outputs.images_changed == 'false' && (steps.diff.outputs.readme_changed == 'true' || steps.diff.outputs.head_readme_sha_valid == 'false')
         run: |
+          if [ "${{ steps.diff.outputs.head_readme_sha_valid }}" = "true" ]; then
+            TARGET_SHA="${{ steps.diff.outputs.head_image_sha }}"
+          else
+            TARGET_SHA="${{ steps.diff.outputs.latest_assets_sha }}"
+          fi
+          if [ -z "$TARGET_SHA" ]; then
+            echo "::error::No verified assets commit SHA found; refusing to overwrite README.md."
+            exit 1
+          fi
+          # Re-pin and strictly verify every referenced SVG exists in Git at TARGET_SHA before committing
+          bun run pin --sha "$TARGET_SHA"
+          if git diff --quiet README.md; then
+            echo "README.md unchanged after verification."
+            exit 0
+          fi
+          SHORT_TARGET_SHA=$(git rev-parse --short "$TARGET_SHA")
           git add data/raw data/stats README.md
-          git commit -m "chore(readme): update profile README"
+          git commit -m "chore(readme): pin README to $SHORT_TARGET_SHA"
           git push
           COMMIT_SHA=$(git rev-parse --short HEAD)
           {
             echo "## Profile README Refresh Summary"
-            echo "- Images changed: false (reused `${{ steps.diff.outputs.head_image_sha }}`)"
+            echo "- Images changed: false (verified SHA `$TARGET_SHA`)"
             echo "- README commit: `$COMMIT_SHA`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit images first, then pin and commit README
+      - name: Commit images first, then strictly verify and pin README
         if: steps.diff.outputs.images_changed == 'true'
         run: |
+          # Never touch README.md until generated assets are safely committed and pushed
+          git checkout -- README.md
           git add data/raw data/stats assets/generated
           git commit -m "chore(readme): update generated profile assets"
           git push

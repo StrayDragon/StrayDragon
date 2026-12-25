@@ -3,6 +3,8 @@ import { join, relative } from "node:path";
 
 export interface HeadDiffReport {
   headImageSha: string | null;
+  latestAssetsSha: string | null;
+  headReadmeShaValid: boolean;
   imagesChanged: boolean;
   readmeChanged: boolean;
   changedImageFiles: string[];
@@ -55,14 +57,31 @@ function readHeadFile(repoRoot: string, relPath: string): string | null {
   return res.ok ? res.stdout : null;
 }
 
-function listHeadGeneratedFiles(repoRoot: string): string[] {
-  const res = runGit(repoRoot, ["ls-tree", "-r", "--name-only", "HEAD", "assets/generated"]);
-  if (!res.ok) return [];
+export function listGeneratedFilesAtCommit(repoRoot: string, commitSha: string): string[] | null {
+  const res = runGit(repoRoot, ["ls-tree", "-r", "--name-only", commitSha, "assets/generated"]);
+  if (!res.ok) return null;
   return res.stdout
     .split("\n")
     .map((s) => s.trim())
     .filter(Boolean)
     .sort();
+}
+
+function listHeadGeneratedFiles(repoRoot: string): string[] {
+  return listGeneratedFilesAtCommit(repoRoot, "HEAD") ?? [];
+}
+
+function getLatestAssetsCommitSha(repoRoot: string): string | null {
+  const res = runGit(repoRoot, ["log", "-n", "1", "--format=%H", "--", "assets/generated"]);
+  const sha = res.ok ? res.stdout.trim() : "";
+  return /^[0-9a-f]{7,40}$/i.test(sha) ? sha : null;
+}
+
+function isAssetsTreeEqual(repoRoot: string, shaA: string, shaB: string): boolean {
+  const treeA = runGit(repoRoot, ["rev-parse", "--verify", `${shaA}:assets/generated`]);
+  const treeB = runGit(repoRoot, ["rev-parse", "--verify", `${shaB}:assets/generated`]);
+  if (!treeA.ok || !treeB.ok) return false;
+  return treeA.stdout.trim() === treeB.stdout.trim();
 }
 
 /**
@@ -76,6 +95,13 @@ export function compareVisibleDiffWithHead(
 ): HeadDiffReport {
   const headReadme = readHeadFile(repoRoot, "README.md");
   const headImageSha = headReadme ? extractCurrentImageSha(headReadme, owner, repo) : null;
+  const latestAssetsSha = getLatestAssetsCommitSha(repoRoot);
+  const headReadmeShaValid = Boolean(
+    headImageSha &&
+      headReadme &&
+      !headReadme.includes("__IMAGE_SHA__") &&
+      isAssetsTreeEqual(repoRoot, headImageSha, "HEAD"),
+  );
 
   const headImages = new Set(listHeadGeneratedFiles(repoRoot));
   const diskImages = new Set(walkFiles(join(repoRoot, "assets/generated"), repoRoot));
@@ -102,6 +128,8 @@ export function compareVisibleDiffWithHead(
 
   return {
     headImageSha,
+    latestAssetsSha,
+    headReadmeShaValid,
     imagesChanged: changedImageFiles.length > 0,
     readmeChanged,
     changedImageFiles,
