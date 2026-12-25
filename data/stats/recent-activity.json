@@ -31,7 +31,7 @@
       "repo": "StrayDragon",
       "nameWithOwner": "StrayDragon/StrayDragon",
       "url": "https://github.com/StrayDragon/StrayDragon",
-      "contributionsCount": 22,
+      "contributionsCount": 24,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -49,7 +49,7 @@
     }
   ],
   "privateItem": {
-    "alias": "秘密实验中",
+    "alias": "暗中打磨中",
     "hasPrivateContributions": true
   },
   "warnings": []
