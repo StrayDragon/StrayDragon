@@ -16,6 +16,9 @@ interface MotifColors {
   foxMid: string;
   foxDark: string;
   foxCream: string;
+  pandaWhite: string;
+  pandaShade: string;
+  pandaInk: string;
   mountainLight: string;
   mountainDark: string;
 }
@@ -36,6 +39,9 @@ const MOTIF_PALETTES: Record<Theme, MotifColors> = {
     foxMid: "#d69278",
     foxDark: "#b56e56",
     foxCream: "#f6ece6",
+    pandaWhite: "#f7f9fc",
+    pandaShade: "#dce4f2",
+    pandaInk: "#263144",
     mountainLight: "#c8d7f4",
     mountainDark: "#8da6db",
   },
@@ -54,6 +60,9 @@ const MOTIF_PALETTES: Record<Theme, MotifColors> = {
     foxMid: "#c78066",
     foxDark: "#965842",
     foxCream: "#e6dcd6",
+    pandaWhite: "#e4eaf5",
+    pandaShade: "#bac6dc",
+    pandaInk: "#131c2e",
     mountainLight: "#32456b",
     mountainDark: "#22304d",
   },
@@ -140,108 +149,146 @@ export function drawSectionArtMotif(
   const ty = waveY - 52;
 
   if (sectionKey === "featured") {
-    // Companion Origami Bot + Botanical Sprout on Mossy Leaf Pad
+    // Origami Little Panda + Bamboo Stalk + Floating Tech Spark on Mossy Leaf Pad
     doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
     // Soft water reflection below wave (y > 52)
     doc.add(
-      `<g opacity="0.16" transform="translate(0,104) scale(1,-0.34)">` +
-        `<polygon points="36,52 54,28 74,52" fill="${c.botMid}"/>` +
-        `<polygon points="18,52 28,34 38,52" fill="${c.leafMid}"/>` +
+      `<g opacity="0.15" transform="translate(0,104) scale(1,-0.34)">` +
+        `<polygon points="38,52 58,28 78,52" fill="${c.botMid}"/>` +
+        `<polygon points="18,52 26,30 34,52" fill="${c.leafMid}"/>` +
         `</g>`,
     );
     // Floating leaf pads resting on wave
     doc.add(
-      `<path d="M 10 53 Q 36 47 64 53 Q 38 58 10 53 Z" fill="${c.leafDark}" opacity="0.88"/>`,
+      `<path d="M 10 53 Q 42 47 76 53 Q 44 58 10 53 Z" fill="${c.leafDark}" opacity="0.86"/>`,
+    );
+    doc.add(`<path d="M 68 52 Q 89 47 108 52 Q 89 56 68 52 Z" fill="${c.leafMid}" opacity="0.8"/>`);
+    // Origami Bamboo stalk & leaves on the left
+    doc.add(
+      `<path d="M 24 51 L 23 36 L 21 20 L 20 12" stroke="${c.leafDark}" stroke-width="2.1" stroke-linecap="round" fill="none"/>`,
     );
     doc.add(
-      `<path d="M 60 52 Q 86 46 108 52 Q 86 56 60 52 Z" fill="${c.leafMid}" opacity="0.82"/>`,
+      `<line x1="19.5" y1="36" x2="25.5" y2="36" stroke="${c.leafLight}" stroke-width="1.2"/>`,
     );
-    // Botanical origami sprout on the left
     doc.add(
-      `<path d="M 28 51 Q 27 37 22 25" stroke="${c.leafDark}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`,
+      `<line x1="18.5" y1="22" x2="23.5" y2="22" stroke="${c.leafLight}" stroke-width="1.2"/>`,
     );
-    doc.add(`<polygon points="22,25 11,19 16,31 24,33" fill="${c.leafLight}"/>`);
-    doc.add(`<polygon points="22,25 24,33 16,31" fill="${c.leafMid}"/>`);
-    doc.add(`<polygon points="26,38 37,30 34,40 27,42" fill="${c.leafLight}"/>`);
-    // Cute faceted companion robot (gently floating)
+    doc.add(`<polygon points="21,21 9,16 14,25 22,26" fill="${c.leafLight}"/>`);
+    doc.add(`<polygon points="21,21 22,26 14,25" fill="${c.leafMid}"/>`);
+    doc.add(`<polygon points="23,34 34,26 32,35 24,37" fill="${c.leafLight}"/>`);
+    doc.add(`<polygon points="23,34 32,35 24,37" fill="${c.leafMid}"/>`);
+    // Faceted Origami Little Panda sitting calmly
+    // Dark lower paws
+    doc.add(`<polygon points="43,51 47,44 54,47 52,52" fill="${c.pandaInk}"/>`);
+    doc.add(`<polygon points="75,51 71,44 64,47 66,52" fill="${c.pandaInk}"/>`);
+    // Chubby faceted white belly
+    doc.add(
+      `<polygon points="47,50 49,36 69,36 71,50" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.6"/>`,
+    );
+    doc.add(`<polygon points="59,36 69,36 71,50 59,50" fill="${c.pandaShade}" opacity="0.65"/>`);
+    // Iconic dark panda shoulder saddle & folded arms
+    doc.add(`<polygon points="45,42 48,34 70,34 73,42 66,43 59,39 52,43" fill="${c.pandaInk}"/>`);
+    // Tiny bamboo sprig held by panda's left paw
+    doc.add(
+      `<line x1="47" y1="42" x2="39" y2="33" stroke="${c.leafDark}" stroke-width="1.3" stroke-linecap="round"/>`,
+    );
+    doc.add(`<polygon points="40,34 33,31 36,37 41,37" fill="${c.leafLight}"/>`);
+    // Panda ears (distinctive dark rounded-hex facets)
+    doc.add(`<polygon points="44,21 45,14 52,15 53,21" fill="${c.pandaInk}"/>`);
+    doc.add(`<polygon points="65,21 66,15 73,14 74,21" fill="${c.pandaInk}"/>`);
+    // Faceted white panda head
+    doc.add(
+      `<polygon points="45,26 51,18 67,18 73,26 69,35 49,35" fill="${c.pandaWhite}" stroke="${c.botDark}" stroke-width="0.6"/>`,
+    );
+    doc.add(
+      `<polygon points="59,18 67,18 73,26 69,35 59,35" fill="${c.pandaShade}" opacity="0.5"/>`,
+    );
+    // Iconic tilted dark eye patches + bright eyes
+    doc.add(`<polygon points="49,25 54,22.5 57,26.5 52.5,29" fill="${c.pandaInk}"/>`);
+    doc.add(`<polygon points="69,25 64,22.5 61,26.5 65.5,29" fill="${c.pandaInk}"/>`);
+    doc.add(`<circle cx="53.8" cy="25.6" r="1.15" fill="${c.pandaWhite}"/>`);
+    doc.add(`<circle cx="64.2" cy="25.6" r="1.15" fill="${c.pandaWhite}"/>`);
+    // Cute nose & gentle cheeks
+    doc.add(`<polygon points="57.2,28.8 60.8,28.8 59,31" fill="${c.pandaInk}"/>`);
+    doc.add(`<circle cx="50.5" cy="30.8" r="1.8" fill="${c.foxLight}" opacity="0.45"/>`);
+    doc.add(`<circle cx="67.5" cy="30.8" r="1.8" fill="${c.foxLight}" opacity="0.45"/>`);
+    // Floating geometric tech spark on upper right
     doc.add(`<g class="art-float">`);
-    // Antenna + glowing diamond spark
     doc.add(
-      `<line x1="60" y1="21" x2="60" y2="12" stroke="${c.botDark}" stroke-width="1.4" stroke-linecap="round"/>`,
+      `<circle cx="91" cy="20" r="7.5" stroke="${c.wave}" stroke-width="1.05" stroke-dasharray="2.5 3" stroke-opacity="0.7" fill="none"/>`,
     );
-    doc.add(`<polygon class="art-pulse" points="60,6 64,11 60,15 56,11" fill="${c.accentGlow}"/>`);
-    // Faceted robot torso
-    doc.add(`<polygon points="46,50 49,38 71,38 74,50" fill="${c.botMid}"/>`);
-    doc.add(`<polygon points="60,38 71,38 74,50 60,50" fill="${c.botDark}" opacity="0.55"/>`);
-    // Glowing chest core dot
-    doc.add(`<circle cx="60" cy="44" r="2.2" fill="${c.accentGlow}" opacity="0.85"/>`);
-    // Faceted rounded-hex robot head
-    doc.add(`<polygon points="44,27 50,20 70,20 76,27 73,37 47,37" fill="${c.botLight}"/>`);
-    doc.add(`<polygon points="60,20 70,20 76,27 73,37 60,37" fill="${c.botMid}" opacity="0.65"/>`);
-    // Ear pods
-    doc.add(`<rect x="41" y="26" width="3.5" height="7" rx="1.6" fill="${c.botDark}"/>`);
-    doc.add(`<rect x="75.5" y="26" width="3.5" height="7" rx="1.6" fill="${c.botDark}"/>`);
-    // Visor + friendly glowing eyes
-    doc.add(`<rect x="49" y="24" width="22" height="10" rx="4.5" fill="${c.botVisor}"/>`);
-    doc.add(`<circle cx="55.5" cy="29" r="2.1" fill="${c.accentGlow}"/>`);
-    doc.add(`<circle cx="64.5" cy="29" r="2.1" fill="${c.accentGlow}"/>`);
+    doc.add(
+      `<polygon class="art-pulse" points="91,14.5 94.8,20 91,25.5 87.2,20" fill="${c.accentGlow}"/>`,
+    );
     doc.add(`</g>`);
-    // Small geometric bud on the right
-    doc.add(`<polygon points="90,51 94,39 98,51" fill="${c.foxLight}"/>`);
-    doc.add(`<polygon points="94,39 98,51 95,51" fill="${c.foxMid}"/>`);
+    doc.add(
+      `<polygon class="art-pulse" points="82,34 83.8,37 82,40 80.2,37" fill="${c.foxLight}"/>`,
+    );
     doc.add(`</g>`);
     return;
   }
 
   if (sectionKey === "more_projects") {
-    // Origami Little Fox + Floating Tech Orb among Botanical Leaves
+    // Origami Little Elk / Deer (麋鹿 - playful pun on "迷路的龙") + Floating Tech Orb
     doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
     // Soft water reflection
     doc.add(
       `<g opacity="0.16" transform="translate(0,104) scale(1,-0.34)">` +
-        `<polygon points="30,52 56,28 84,52" fill="${c.foxMid}"/>` +
+        `<polygon points="28,52 54,26 78,52" fill="${c.foxMid}"/>` +
         `</g>`,
     );
     // Botanical moss & leaves along wave
     doc.add(
-      `<path d="M 14 53 Q 48 47 92 53 Q 54 57 14 53 Z" fill="${c.leafDark}" opacity="0.84"/>`,
+      `<path d="M 12 53 Q 50 47 96 53 Q 54 57 12 53 Z" fill="${c.leafDark}" opacity="0.84"/>`,
     );
-    doc.add(`<polygon points="18,51 12,38 24,44 26,51" fill="${c.leafLight}"/>`);
-    doc.add(`<polygon points="88,51 98,40 94,51" fill="${c.leafMid}"/>`);
-    // Faceted Origami Little Fox curled calmly
-    // Tail (sweeping right)
-    doc.add(`<polygon points="68,50 86,39 94,45 84,52" fill="${c.foxMid}"/>`);
-    doc.add(`<polygon points="86,39 94,45 89,47 84,42" fill="${c.foxCream}"/>`);
-    // Fox body
-    doc.add(`<polygon points="34,51 48,32 70,36 74,51" fill="${c.foxLight}"/>`);
-    doc.add(`<polygon points="48,32 70,36 74,51 54,51" fill="${c.foxMid}"/>`);
-    // Fox chest fluff
-    doc.add(`<polygon points="38,51 45,39 54,51" fill="${c.foxCream}"/>`);
-    // Fox ears
-    doc.add(`<polygon points="38,29 36,16 45,25" fill="${c.foxDark}"/>`);
-    doc.add(`<polygon points="49,25 56,16 55,29" fill="${c.foxMid}"/>`);
-    // Fox faceted head
-    doc.add(`<polygon points="35,29 46,23 56,29 51,38 39,38" fill="${c.foxLight}"/>`);
-    doc.add(`<polygon points="46,23 56,29 51,38 46,35" fill="${c.foxMid}"/>`);
-    // Cheeks + snout
-    doc.add(`<polygon points="35,29 41,38 46,35" fill="${c.foxCream}"/>`);
-    doc.add(`<polygon points="56,29 51,38 46,35" fill="${c.foxCream}"/>`);
-    doc.add(`<circle cx="46" cy="36.5" r="1.4" fill="${c.botVisor}"/>`);
-    // Tiny closed serene eyes
+    doc.add(`<polygon points="18,51 11,39 23,44 25,51" fill="${c.leafLight}"/>`);
+    doc.add(`<polygon points="90,51 99,40 95,51" fill="${c.leafMid}"/>`);
+    // Faceted Origami Little Elk (麋鹿) resting gracefully
+    // Upturned little deer tail
+    doc.add(`<polygon points="70,41 79,36 77,43 72,45" fill="${c.foxCream}"/>`);
+    doc.add(`<polygon points="70,41 79,36 74,41" fill="${c.foxMid}"/>`);
+    // Deer body & folded legs
+    doc.add(`<polygon points="36,50 46,35 71,37 74,50" fill="${c.foxLight}"/>`);
+    doc.add(`<polygon points="46,35 71,37 74,50 56,50" fill="${c.foxMid}"/>`);
+    // Warm cream chest & spotted back accent
+    doc.add(`<polygon points="36,50 43,38 51,50" fill="${c.foxCream}"/>`);
+    doc.add(`<polygon points="56,41 59,39 61,41 58,43" fill="${c.foxCream}" opacity="0.78"/>`);
     doc.add(
-      `<path d="M 40.5 31.5 Q 42.5 30 44 31.5" stroke="${c.botVisor}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`,
+      `<polygon points="63,43 65.5,41.5 67,43.5 64.5,45" fill="${c.foxCream}" opacity="0.7"/>`,
+    );
+    // Graceful upright neck
+    doc.add(`<polygon points="37,43 40,26 49,28 47,42" fill="${c.foxLight}"/>`);
+    doc.add(`<polygon points="44,27 49,28 47,42 43,39" fill="${c.foxMid}"/>`);
+    // Branching Origami Elk Antlers (sweeping above crown)
+    doc.add(
+      `<path d="M 41 22 L 38 12 L 33 8 M 38 14 L 42 10" stroke="${c.foxDark}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     );
     doc.add(
-      `<path d="M 48 31.5 Q 49.5 30 51.5 31.5" stroke="${c.botVisor}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`,
+      `<path d="M 46 22 L 51 11 L 57 8 M 50 15 L 55 14 M 51 11 L 48 6" stroke="${c.foxDark}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     );
-    // Floating geometric tech drone/orb above fox
+    // Tiny guiding star spark nestled in antlers ("迷路" compass star)
+    doc.add(
+      `<polygon class="art-pulse" points="45,10 46.8,12.8 45,15.6 43.2,12.8" fill="${c.accentGlow}"/>`,
+    );
+    // Pointed deer ears
+    doc.add(`<polygon points="45,23 53,19 50,26" fill="${c.foxMid}"/>`);
+    doc.add(`<polygon points="37,23 32,19 36,26" fill="${c.foxDark}"/>`);
+    // Faceted deer head facing left
+    doc.add(`<polygon points="25,28 36,22 46,23 44,31 32,32" fill="${c.foxLight}"/>`);
+    doc.add(`<polygon points="36,22 46,23 44,31 37,29" fill="${c.foxMid}" opacity="0.7"/>`);
+    // Cream muzzle & dark nose tip + calm bright eye
+    doc.add(`<polygon points="25,28 31,26 32,32 26,30.5" fill="${c.foxCream}"/>`);
+    doc.add(`<circle cx="25.5" cy="28.6" r="1.45" fill="${c.botVisor}"/>`);
+    doc.add(`<circle cx="36.2" cy="26.4" r="1.5" fill="${c.botVisor}"/>`);
+    doc.add(`<circle cx="35.8" cy="26" r="0.55" fill="${c.foxCream}"/>`);
+    // Floating geometric tech orb on upper right
     doc.add(`<g class="art-float">`);
     doc.add(
-      `<ellipse cx="82" cy="18" rx="11" ry="4" transform="rotate(-14 82 18)" stroke="${c.wave}" stroke-width="1.1" stroke-opacity="0.7" fill="none"/>`,
+      `<ellipse cx="86" cy="20" rx="10.5" ry="3.8" transform="rotate(-14 86 20)" stroke="${c.wave}" stroke-width="1.1" stroke-opacity="0.7" fill="none"/>`,
     );
-    doc.add(`<polygon points="82,11 88,17 82,23 76,17" fill="${c.botLight}"/>`);
-    doc.add(`<polygon points="82,11 88,17 82,23" fill="${c.accentSoft}"/>`);
-    doc.add(`<circle class="art-pulse" cx="82" cy="17" r="2.2" fill="${c.accentGlow}"/>`);
+    doc.add(`<polygon points="86,13 92,19 86,25 80,19" fill="${c.botLight}"/>`);
+    doc.add(`<polygon points="86,13 92,19 86,25" fill="${c.accentSoft}"/>`);
+    doc.add(`<circle class="art-pulse" cx="86" cy="19" r="2.1" fill="${c.accentGlow}"/>`);
     doc.add(`</g>`);
     doc.add(`</g>`);
     return;
