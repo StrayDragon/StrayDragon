@@ -39,9 +39,11 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       "apps/web/public/logo192.png",
     );
     expect(cfg.header.greetings).toEqual([
-      { zh: "很高兴你路过这里", en: "Good to see you here" },
-      { zh: "愿你今天也有好心情", en: "Hope you have a lovely day" },
-      { zh: "愿代码顺畅，灵感常在", en: "Wishing you a calm & bright day" },
+      { zh: "很高兴你路过这里", en: "Glad you stopped by" },
+      { zh: "嗨，随便逛逛", en: "Hey, feel free to look around" },
+      { zh: "愿你今天有好心情", en: "Have a good one today" },
+      { zh: "少点 Bug，早点下班", en: "Fewer bugs, earlier evenings" },
+      { zh: "随手做点趁手的东西", en: "Making small, useful things" },
     ]);
     expect(cfg.featured.items.find((i) => i.repo === "scalim")?.logo).toBe(false);
     expect(cfg.featured.items.find((i) => i.repo === "lush-collections")?.logo).toBe(
@@ -194,10 +196,10 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       "  signature: { enabled: false }",
     ].join("\n");
     const parsed = parseProfileYaml(minimal);
-    expect(parsed.header.greetings).toHaveLength(3);
+    expect(parsed.header.greetings).toHaveLength(5);
     expect(parsed.header.greetings[0]).toEqual({
       zh: "很高兴你路过这里",
-      en: "Good to see you here",
+      en: "Glad you stopped by",
     });
     expect(parsed.header.show_name).toBe(false);
     expect(parsed.header.show_location).toBe(false);
@@ -231,12 +233,12 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
 
   test("rejects malformed header.greetings entries (missing en/zh or legacy string)", () => {
     const legacyString = defaultYaml.replace(
-      '    - zh: "很高兴你路过这里"\n      en: "Good to see you here"',
-      '    - "Good to see you here"',
+      '    - zh: "很高兴你路过这里"\n      en: "Glad you stopped by"',
+      '    - "Glad you stopped by"',
     );
     expect(() => parseProfileYaml(legacyString)).toThrow(ConfigValidationError);
 
-    const emptyEn = defaultYaml.replace('en: "Good to see you here"', 'en: "   "');
+    const emptyEn = defaultYaml.replace('en: "Glad you stopped by"', 'en: "   "');
     expect(() => parseProfileYaml(emptyEn)).toThrow(ConfigValidationError);
   });
 });

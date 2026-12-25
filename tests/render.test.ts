@@ -221,12 +221,13 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
       ).toBeGreaterThan(0);
     }
 
-    // Every configured bilingual header greeting must shape cleanly with zero missing (.notdef) glyphs
+    // Every configured bilingual header greeting must shape cleanly (zero .notdef) and fit wide layout without crowding the right bird
     for (const greeting of config.header.greetings) {
-      expect(fonts.measureWidth(greeting.zh, "body", 34, "header.greetings.zh")).toBeGreaterThan(0);
-      expect(fonts.measureWidth(greeting.en, "display", 16, "header.greetings.en")).toBeGreaterThan(
-        0,
-      );
+      const zhW = fonts.measureWidth(greeting.zh, "body", 34, "header.greetings.zh");
+      const enW = fonts.measureWidth(greeting.en, "display", 16, "header.greetings.en");
+      expect(zhW).toBeGreaterThan(0);
+      expect(enW).toBeGreaterThan(0);
+      expect(zhW + 16 + enW + 3).toBeLessThanOrEqual(639);
     }
 
     // Short Chinese category title ("其他") is compact and horizontally centered

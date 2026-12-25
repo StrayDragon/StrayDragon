@@ -116,9 +116,11 @@ const headerGreetingSchema = z.strictObject({
 export type HeaderGreeting = z.infer<typeof headerGreetingSchema>;
 
 export const DEFAULT_HEADER_GREETINGS: readonly HeaderGreeting[] = [
-  { zh: "很高兴你路过这里", en: "Good to see you here" },
-  { zh: "愿你今天也有好心情", en: "Hope you have a lovely day" },
-  { zh: "愿代码顺畅，灵感常在", en: "Wishing you a calm & bright day" },
+  { zh: "很高兴你路过这里", en: "Glad you stopped by" },
+  { zh: "嗨，随便逛逛", en: "Hey, feel free to look around" },
+  { zh: "愿你今天有好心情", en: "Have a good one today" },
+  { zh: "少点 Bug，早点下班", en: "Fewer bugs, earlier evenings" },
+  { zh: "随手做点趁手的东西", en: "Making small, useful things" },
 ] as const;
 
 export const DEFAULT_PRIVATE_ACTIVITY_ALIASES = [
