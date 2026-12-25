@@ -1,0 +1,141 @@
+{
+  "owner": "StrayDragon",
+  "source": "graphql",
+  "window": {
+    "days": 30,
+    "from": "2026-11-26",
+    "to": "2026-12-25",
+    "timezone": "Asia/Shanghai"
+  },
+  "publicRepos": [
+    {
+      "name": "llman-sdd",
+      "nameWithOwner": "StrayDragon/llman-sdd",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/llman-sdd",
+      "description": "My personal SDD full stack toolkit,  reimplement by TypeScript Tech stack (fork from https://github.com/StrayDragon/llman sdd )",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 218,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "pushedAt": "2026-12-18T10:49:30Z"
+    },
+    {
+      "name": "xylitol",
+      "nameWithOwner": "StrayDragon/xylitol",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/xylitol",
+      "description": "Xplore Your Agent/Coding World with XYlitol",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 96,
+      "primaryLanguage": {
+        "name": "Rust",
+        "color": "#dea584"
+      },
+      "pushedAt": "2026-12-22T11:39:36Z"
+    },
+    {
+      "name": "crystalith",
+      "nameWithOwner": "StrayDragon/crystalith",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/crystalith",
+      "description": "本地优先的笔记本研究和提炼(RAG)应用",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 20,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "pushedAt": "2026-12-19T13:30:45Z"
+    },
+    {
+      "name": "StrayDragon",
+      "nameWithOwner": "StrayDragon/StrayDragon",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/StrayDragon",
+      "description": "🤫 Wow~, what have you found,  a ✨special ✨ repository ~",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 18,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "pushedAt": "2026-12-25T04:26:48Z"
+    },
+    {
+      "name": "scalim",
+      "nameWithOwner": "StrayDragon/scalim",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/scalim",
+      "description": "{Sca}le + s{lim} = [Scalim] 极致内存节省的数据流编排框架",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 18,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "pushedAt": "2026-12-19T03:53:14Z"
+    },
+    {
+      "name": "DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks",
+      "nameWithOwner": "StrayDragon/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks",
+      "description": "DeepSeek-V4.1-Flash-1017 EXL3 on 2x DGX Sparks with TensorFold",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 5,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "pushedAt": "2026-12-09T04:56:25Z"
+    },
+    {
+      "name": "rstest-bdd",
+      "nameWithOwner": "StrayDragon/rstest-bdd",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/rstest-bdd",
+      "description": "Insert favourite gourd-related pun here",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 1,
+      "primaryLanguage": {
+        "name": "Rust",
+        "color": "#dea584"
+      },
+      "pushedAt": "2026-12-01T13:28:20Z"
+    },
+    {
+      "name": "gherkin",
+      "nameWithOwner": "StrayDragon/gherkin",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/gherkin",
+      "description": "Pure Rust implementation of Gherkin language (`.feature` file) for Cucumber testing framework.",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 1,
+      "primaryLanguage": {
+        "name": "Rust",
+        "color": "#dea584"
+      },
+      "pushedAt": "2026-12-01T09:54:51Z"
+    }
+  ],
+  "restrictedContributionsCount": 243
+}

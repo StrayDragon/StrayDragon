@@ -1,11 +1,12 @@
 {
-  "fetchedAt": "2026-12-25T03:22:53.105Z",
+  "fetchedAt": "2026-12-25T04:27:07.132Z",
   "owner": "StrayDragon",
   "repo": "StrayDragon",
   "sources": {
     "profile": "graphql",
     "repositories": "graphql",
-    "contributions": "graphql",
+    "contributions": "skipped",
+    "recentActivity": "graphql",
     "languagesFetched": false,
     "recentReposFetched": false
   }
