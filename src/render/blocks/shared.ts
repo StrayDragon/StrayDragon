@@ -10,6 +10,7 @@ import { LAYOUT, PALETTES, type Theme, type Viewport } from "../tokens.ts";
 const SECTION_SUBTITLES: Record<string, string> = {
   featured: "some of my work",
   more_projects: "more projects",
+  recent_activity: "what i'm up to",
   year: "recent year",
 };
 

@@ -1,9 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { loadProfileConfig } from "../src/config/load.ts";
 import { computeContributionStats, StatsError } from "../src/stats/ignore.ts";
+import { computeRecentActivityStats } from "../src/stats/recent-activity.ts";
 import { computeRepositoryStats } from "../src/stats/repositories.ts";
 import type { RawContributionsFile } from "../src/stats/types.ts";
-import { makeBaselineContributionsFixture, makeFixtureRepositories } from "./fixtures.ts";
+import {
+  makeBaselineContributionsFixture,
+  makeFixtureRecentActivity,
+  makeFixtureRepositories,
+} from "./fixtures.ts";
 
 describe("Contribution ignore engine (AC-10, AC-11, AC-12)", () => {
   test("AC-10: disabled or empty ignore returns raw 19,991 total and 1,613 peak week unchanged", () => {
@@ -285,5 +290,104 @@ describe("Repository stats & AC-02 hiding public repos", () => {
     // Archived repo (dify-openapi) must be excluded from recentRepos
     expect(stats.recentRepos.some((r) => r.repo === "dify-openapi")).toBe(false);
     expect(stats.languages.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Recent activity stats & private contribution sanitization", () => {
+  test("sorts public active repos by contribution count, respects public_limit, and sanitizes private contributions", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    const raw = makeFixtureRecentActivity({
+      publicRepos: [
+        {
+          name: "scalim",
+          nameWithOwner: "StrayDragon/scalim",
+          owner: "StrayDragon",
+          url: "https://github.com/StrayDragon/scalim",
+          description: null,
+          isPrivate: false,
+          visibility: "PUBLIC",
+          isArchived: false,
+          contributionsCount: 8,
+          primaryLanguage: { name: "Python", color: "#3572A5" },
+          pushedAt: "2026-12-18T08:00:00Z",
+        },
+        {
+          name: "archived-repo",
+          nameWithOwner: "StrayDragon/archived-repo",
+          owner: "StrayDragon",
+          url: "https://github.com/StrayDragon/archived-repo",
+          description: null,
+          isPrivate: false,
+          visibility: "PUBLIC",
+          isArchived: true,
+          contributionsCount: 99,
+          primaryLanguage: null,
+          pushedAt: "2026-12-24T08:00:00Z",
+        },
+        {
+          name: "xylitol",
+          nameWithOwner: "StrayDragon/xylitol",
+          owner: "StrayDragon",
+          url: "https://github.com/StrayDragon/xylitol",
+          description: null,
+          isPrivate: false,
+          visibility: "PUBLIC",
+          isArchived: false,
+          contributionsCount: 42,
+          primaryLanguage: { name: "Rust", color: "#dea584" },
+          pushedAt: "2026-12-24T12:00:00Z",
+        },
+        {
+          name: "awesome-tool",
+          nameWithOwner: "other-org/awesome-tool",
+          owner: "other-org",
+          url: "https://github.com/other-org/awesome-tool",
+          description: null,
+          isPrivate: false,
+          visibility: "PUBLIC",
+          isArchived: false,
+          contributionsCount: 25,
+          primaryLanguage: { name: "TypeScript", color: "#3178c6" },
+          pushedAt: "2026-12-23T10:00:00Z",
+        },
+      ],
+      restrictedContributionsCount: 14,
+    });
+
+    const limitedCfg = {
+      ...cfg,
+      recent_activity: {
+        ...cfg.recent_activity,
+        public_limit: 2,
+      },
+    };
+
+    const stats1 = computeRecentActivityStats(raw, limitedCfg, { seed: "test-seed-1" });
+    const stats2 = computeRecentActivityStats(raw, limitedCfg, { seed: "test-seed-1" });
+
+    // Top 2 by contributionsCount, excluding archived
+    expect(stats1.publicItems).toHaveLength(2);
+    expect(stats1.publicItems[0]?.repo).toBe("xylitol");
+    expect(stats1.publicItems[1]?.repo).toBe("other-org/awesome-tool");
+
+    // Deterministic alias selection with seed
+    expect(stats1.privateItem).not.toBeNull();
+    expect(stats1.privateItem?.alias).toBe(stats2.privateItem?.alias);
+    expect(cfg.recent_activity.private_aliases).toContain(stats1.privateItem?.alias ?? "");
+
+    // Random generator override can pick different entries from the pool
+    const firstPick = computeRecentActivityStats(raw, limitedCfg, { random: () => 0.0 });
+    const lastPick = computeRecentActivityStats(raw, limitedCfg, { random: () => 0.99 });
+    expect(firstPick.privateItem?.alias).toBe(cfg.recent_activity.private_aliases[0]);
+    expect(lastPick.privateItem?.alias).toBe(
+      cfg.recent_activity.private_aliases[cfg.recent_activity.private_aliases.length - 1],
+    );
+
+    // Zero restricted contributions => no private item
+    const noPrivate = computeRecentActivityStats(
+      { ...raw, restrictedContributionsCount: 0 },
+      limitedCfg,
+    );
+    expect(noPrivate.privateItem).toBeNull();
   });
 });

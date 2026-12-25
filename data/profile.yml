@@ -18,19 +18,34 @@ links:
   email:
     label: "邮箱"
     address: "straydragonl@foxmail.com"
+    show: false
   awesome_stars:
     label: "awesome-stars"
     repo: "awesome-stars"
+    show: false
 
 labels:
   featured: "一些作品"
   more_projects: "更多项目"
+  recent_activity: "最近在干什么"
   year: "近一年"
 
 sections:
   featured: true
   more_projects: true
+  recent_activity: true
   year: false
+
+recent_activity:
+  window_days: 30
+  public_limit: 4
+  private_aliases:
+    - "一些小点子"
+    - "小记录"
+    - "闭关造轮子"
+    - "灵感草稿箱"
+    - "秘密实验中"
+    - "暗中打磨中"
 
 featured:
   show_stars: false
@@ -86,6 +101,7 @@ more_projects:
         - "jupyter-x-db"
         - "glitchtip-aio"
         - "glitchtip-webhook-relay"
+        - "awesome-stars"
 
 # ---------- 自动数据口径 ----------
 auto:

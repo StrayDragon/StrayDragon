@@ -67,6 +67,7 @@ export interface FetchMetaFile {
     profile: string;
     repositories: string;
     contributions: string;
+    recentActivity?: string;
     languagesFetched: boolean;
     recentReposFetched: boolean;
   };
@@ -145,5 +146,59 @@ export interface RepositoriesStats {
   moreProjects: NormalizedCategory[];
   languages: LanguageStat[];
   recentRepos: RecentRepoStat[];
+  warnings: string[];
+}
+
+export interface RawRecentPublicRepoActivity {
+  name: string;
+  nameWithOwner: string;
+  owner: string;
+  url: string;
+  description: string | null;
+  isPrivate: false;
+  visibility: "PUBLIC";
+  isArchived: boolean;
+  contributionsCount: number;
+  primaryLanguage: {
+    name: string;
+    color: string | null;
+  } | null;
+  pushedAt: string | null;
+}
+
+export interface RawRecentActivityFile {
+  owner: string;
+  source: "graphql" | "fixture";
+  window: {
+    days: number;
+    from: string;
+    to: string;
+    timezone: string;
+  };
+  publicRepos: RawRecentPublicRepoActivity[];
+  restrictedContributionsCount: number;
+}
+
+export interface RecentPublicActivityItem {
+  repo: string;
+  nameWithOwner: string;
+  url: string;
+  contributionsCount: number;
+  primaryLanguage: {
+    name: string;
+    color: string | null;
+  } | null;
+}
+
+export interface RecentPrivateActivityItem {
+  alias: string;
+  hasPrivateContributions: true;
+}
+
+export interface RecentActivityStats {
+  owner: string;
+  window: RawRecentActivityFile["window"];
+  publicItems: RecentPublicActivityItem[];
+  privateItem: RecentPrivateActivityItem | null;
   warnings: string[];
 }

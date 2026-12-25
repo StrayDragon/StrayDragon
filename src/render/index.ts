@@ -1,10 +1,16 @@
 import type { ProfileConfig } from "../config/schema.ts";
-import type { ContributionsStats, RawProfileData, RepositoriesStats } from "../stats/types.ts";
+import type {
+  ContributionsStats,
+  RawProfileData,
+  RecentActivityStats,
+  RepositoriesStats,
+} from "../stats/types.ts";
 import { renderFeaturedBlock } from "./blocks/featured.ts";
 import { renderFooterBlock } from "./blocks/footer.ts";
 import { renderHeaderBlock } from "./blocks/header.ts";
 import { renderHeaderSceneBlock } from "./blocks/header-scene.ts";
 import { renderMoreProjectsBlock } from "./blocks/more-projects.ts";
+import { renderRecentActivityBlock } from "./blocks/recent-activity.ts";
 import type { GeneratedSvgAsset, RenderContext } from "./blocks/shared.ts";
 import { renderYearBlock } from "./blocks/year.ts";
 import type { FontRegistry } from "./fonts.ts";
@@ -27,6 +33,7 @@ export function renderAllBlocks(params: {
   config: ProfileConfig;
   profile: RawProfileData;
   contributionStats: ContributionsStats | null;
+  recentActivityStats?: RecentActivityStats | null;
   repoStats: RepositoriesStats;
   fonts: FontRegistry;
   artRootDir: string;
@@ -48,6 +55,7 @@ export function renderAllBlocks(params: {
 
   assets.push(...renderFeaturedBlock(ctx, params.repoStats.featured));
   assets.push(...renderMoreProjectsBlock(ctx, params.repoStats.moreProjects));
+  assets.push(...renderRecentActivityBlock(ctx, params.recentActivityStats ?? null));
   assets.push(...renderYearBlock(ctx, params.contributionStats, params.repoStats));
 
   const footer = renderFooterBlock(ctx);

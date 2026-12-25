@@ -19,7 +19,7 @@ export function renderFooterBlock(ctx: RenderContext): FooterRenderResult {
   const themes: Theme[] = ["light", "dark"];
   const viewports: Viewport[] = ["wide", "narrow"];
 
-  // 1. Clickable footer links (paired light/dark, no narrow variants; blog is optional & off by default)
+  // 1. Clickable footer links (paired light/dark, no narrow variants; all optional & off by default)
   for (const theme of themes) {
     if (ctx.config.links.blog.show) {
       assets.push({
@@ -27,20 +27,30 @@ export function renderFooterBlock(ctx: RenderContext): FooterRenderResult {
         content: renderPillLink(ctx, ctx.config.links.blog.label, theme, "links.blog.label", true),
       });
     }
-    assets.push({
-      relPath: `assets/generated/footer/link-email/${theme}.svg`,
-      content: renderPillLink(ctx, ctx.config.links.email.label, theme, "links.email.label", true),
-    });
-    assets.push({
-      relPath: `assets/generated/footer/link-awesome-stars/${theme}.svg`,
-      content: renderPillLink(
-        ctx,
-        ctx.config.links.awesome_stars.label,
-        theme,
-        "links.awesome_stars.label",
-        true,
-      ),
-    });
+    if (ctx.config.links.email.show) {
+      assets.push({
+        relPath: `assets/generated/footer/link-email/${theme}.svg`,
+        content: renderPillLink(
+          ctx,
+          ctx.config.links.email.label,
+          theme,
+          "links.email.label",
+          true,
+        ),
+      });
+    }
+    if (ctx.config.links.awesome_stars.show) {
+      assets.push({
+        relPath: `assets/generated/footer/link-awesome-stars/${theme}.svg`,
+        content: renderPillLink(
+          ctx,
+          ctx.config.links.awesome_stars.label,
+          theme,
+          "links.awesome_stars.label",
+          true,
+        ),
+      });
+    }
   }
 
   // 2. Footer hero visual (footer_landscape and/or footer_mascot)

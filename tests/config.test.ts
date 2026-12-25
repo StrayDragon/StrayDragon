@@ -11,27 +11,37 @@ import { UNPUBLISHED_COMMENTED_REPOS } from "./fixtures.ts";
 const defaultYaml = readFileSync("data/profile.yml", "utf8");
 
 describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
-  test("default data/profile.yml passes strict validation with exactly 32 public projects & 5 categories", () => {
+  test("default data/profile.yml passes strict validation with exactly 33 public projects & 5 categories", () => {
     const cfg = loadProfileConfig("data/profile.yml");
     expect(cfg.version).toBe(1);
     expect(cfg.header.show_name).toBe(false);
     expect(cfg.header.show_location).toBe(false);
     expect(cfg.header.show_bio).toBe(false);
     expect(cfg.links.blog.show).toBe(false);
+    expect(cfg.links.email.show).toBe(false);
+    expect(cfg.links.awesome_stars.show).toBe(false);
     expect(cfg.ignore.enabled).toBe(true);
     expect(cfg.ignore.thresholds).toEqual([
       { unit: "day", gt: 200, reason: "排除单日异常提交尖峰（> 200）" },
       { unit: "week", gt: 1000, reason: "排除单周异常提交尖峰（> 1000）" },
     ]);
+    expect(cfg.labels.recent_activity).toBe("最近在干什么");
     expect(cfg.labels.year).toBe("近一年");
+    expect(cfg.sections.recent_activity).toBe(true);
     expect(cfg.sections.year).toBe(false);
+    expect(cfg.recent_activity.window_days).toBe(30);
+    expect(cfg.recent_activity.public_limit).toBe(4);
+    expect(cfg.recent_activity.private_aliases.length).toBeGreaterThanOrEqual(6);
     expect(cfg.featured.show_stars).toBe(false);
     expect(cfg.featured.items).toHaveLength(6);
     expect(cfg.more_projects.categories).toHaveLength(5);
 
+    const otherCat = cfg.more_projects.categories.find((c) => c.title === "其他");
+    expect(otherCat?.repos).toContain("awesome-stars");
+
     const visible = getVisibleProjectRepos(cfg);
-    expect(visible).toHaveLength(32);
-    expect(new Set(visible).size).toBe(32);
+    expect(visible).toHaveLength(33);
+    expect(new Set(visible).size).toBe(33);
 
     for (const privateRepo of UNPUBLISHED_COMMENTED_REPOS) {
       expect(visible).not.toContain(privateRepo);
@@ -175,8 +185,29 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
     expect(parsed.header.show_location).toBe(false);
     expect(parsed.header.show_bio).toBe(false);
     expect(parsed.links.blog.show).toBe(false);
+    expect(parsed.links.email.show).toBe(false);
+    expect(parsed.links.awesome_stars.show).toBe(false);
+    expect(parsed.sections.recent_activity).toBe(true);
+    expect(parsed.labels.recent_activity).toBe("最近在干什么");
+    expect(parsed.recent_activity.window_days).toBe(30);
+    expect(parsed.recent_activity.public_limit).toBe(4);
+    expect(parsed.recent_activity.private_aliases.length).toBeGreaterThanOrEqual(6);
     expect(parsed.ignore.enabled).toBe(false);
     expect(parsed.auto.languages.show).toBe(false);
     expect(parsed.auto.recent_repos.show).toBe(false);
+  });
+
+  test("rejects invalid recent_activity config (empty alias pool or out-of-range limits)", () => {
+    const emptyPool = defaultYaml.replace(
+      /private_aliases:[\s\S]*?(?=\nfeatured:)/,
+      "private_aliases: []",
+    );
+    expect(() => parseProfileYaml(emptyPool)).toThrow(ConfigValidationError);
+
+    const badWindow = defaultYaml.replace("window_days: 30", "window_days: 0");
+    expect(() => parseProfileYaml(badWindow)).toThrow(ConfigValidationError);
+
+    const badLimit = defaultYaml.replace("public_limit: 4", "public_limit: 0");
+    expect(() => parseProfileYaml(badLimit)).toThrow(ConfigValidationError);
   });
 });

@@ -3,6 +3,7 @@ import type {
   RawContributionDay,
   RawContributionsFile,
   RawProfileData,
+  RawRecentActivityFile,
   RawRepositoriesFile,
 } from "../src/stats/types.ts";
 
@@ -117,5 +118,63 @@ export function makeFixtureRepositories(configPath = "data/profile.yml"): RawRep
   return {
     owner: "StrayDragon",
     repositories,
+  };
+}
+
+export function makeFixtureRecentActivity(
+  overrides?: Partial<RawRecentActivityFile>,
+): RawRecentActivityFile {
+  return {
+    owner: "StrayDragon",
+    source: "fixture",
+    window: {
+      days: 30,
+      from: "2026-11-26",
+      to: "2026-12-25",
+      timezone: "Asia/Shanghai",
+    },
+    publicRepos: [
+      {
+        name: "xylitol",
+        nameWithOwner: "StrayDragon/xylitol",
+        owner: "StrayDragon",
+        url: "https://github.com/StrayDragon/xylitol",
+        description: "Personal coding agent",
+        isPrivate: false,
+        visibility: "PUBLIC",
+        isArchived: false,
+        contributionsCount: 42,
+        primaryLanguage: { name: "Rust", color: "#dea584" },
+        pushedAt: "2026-12-24T12:00:00Z",
+      },
+      {
+        name: "llman-sdd",
+        nameWithOwner: "StrayDragon/llman-sdd",
+        owner: "StrayDragon",
+        url: "https://github.com/StrayDragon/llman-sdd",
+        description: "Spec-driven workflow CLI",
+        isPrivate: false,
+        visibility: "PUBLIC",
+        isArchived: false,
+        contributionsCount: 19,
+        primaryLanguage: { name: "Rust", color: "#dea584" },
+        pushedAt: "2026-12-22T09:30:00Z",
+      },
+      {
+        name: "scalim",
+        nameWithOwner: "StrayDragon/scalim",
+        owner: "StrayDragon",
+        url: "https://github.com/StrayDragon/scalim",
+        description: "Memory-efficient dataflow orchestration",
+        isPrivate: false,
+        visibility: "PUBLIC",
+        isArchived: false,
+        contributionsCount: 8,
+        primaryLanguage: { name: "Python", color: "#3572A5" },
+        pushedAt: "2026-12-18T08:00:00Z",
+      },
+    ],
+    restrictedContributionsCount: 18,
+    ...overrides,
   };
 }

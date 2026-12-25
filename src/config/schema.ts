@@ -108,6 +108,21 @@ const defaultAutoSubConfig = {
   limit: 3,
 };
 
+export const DEFAULT_PRIVATE_ACTIVITY_ALIASES = [
+  "一些小点子",
+  "小记录",
+  "闭关造轮子",
+  "灵感草稿箱",
+  "秘密实验中",
+  "暗中打磨中",
+] as const;
+
+const defaultRecentActivityConfig = {
+  window_days: 30,
+  public_limit: 4,
+  private_aliases: [...DEFAULT_PRIVATE_ACTIVITY_ALIASES],
+};
+
 export const profileConfigSchema = z
   .strictObject({
     version: z.literal(1),
@@ -127,22 +142,49 @@ export const profileConfigSchema = z
       email: z.strictObject({
         label: z.string().trim().min(1, "邮箱链接标签不能为空"),
         address: z.email("邮箱地址格式非法"),
+        show: z.boolean().optional().default(false),
       }),
       awesome_stars: z.strictObject({
         label: z.string().trim().min(1, "awesome-stars 标签不能为空"),
         repo: repoNameSchema,
+        show: z.boolean().optional().default(false),
       }),
     }),
     labels: z.strictObject({
       featured: z.string().trim().min(1, "主推作品栏目标题不能为空"),
       more_projects: z.string().trim().min(1, "更多项目栏目标题不能为空"),
+      recent_activity: z
+        .string()
+        .trim()
+        .min(1, "近期动态栏目标题不能为空")
+        .optional()
+        .default("最近在干什么"),
       year: z.string().trim().min(1, "年度统计栏目标题不能为空"),
     }),
     sections: z.strictObject({
       featured: z.boolean(),
       more_projects: z.boolean(),
+      recent_activity: z.boolean().optional().default(true),
       year: z.boolean(),
     }),
+    recent_activity: z
+      .strictObject({
+        window_days: z
+          .number()
+          .int()
+          .min(1, "统计窗口天数必须 >= 1")
+          .max(365, "统计窗口天数不能超过 365"),
+        public_limit: z
+          .number()
+          .int()
+          .min(1, "公开项目展示上限必须 >= 1")
+          .max(10, "公开项目展示上限不能超过 10"),
+        private_aliases: z
+          .array(z.string().trim().min(1, "私有趣味词条不能为空"))
+          .min(1, "私有趣味词池至少需要 1 个词条"),
+      })
+      .optional()
+      .default(defaultRecentActivityConfig),
     featured: z.strictObject({
       show_stars: z.boolean(),
       items: z.array(

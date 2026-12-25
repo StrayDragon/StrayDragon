@@ -5,10 +5,12 @@ import { generateReadme, validateReadmeOutput } from "../src/readme/generate.ts"
 import { FontRegistry, RenderError } from "../src/render/fonts.ts";
 import { renderAllBlocks } from "../src/render/index.ts";
 import { computeContributionStats } from "../src/stats/ignore.ts";
+import { computeRecentActivityStats } from "../src/stats/recent-activity.ts";
 import { computeRepositoryStats } from "../src/stats/repositories.ts";
 import {
   makeBaselineContributionsFixture,
   makeFixtureProfile,
+  makeFixtureRecentActivity,
   makeFixtureRepositories,
   UNPUBLISHED_COMMENTED_REPOS,
 } from "./fixtures.ts";
@@ -29,13 +31,18 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     const profile = makeFixtureProfile();
     const rawContribs = makeBaselineContributionsFixture();
     const rawRepos = makeFixtureRepositories();
+    const rawRecent = makeFixtureRecentActivity();
     const contributionStats = computeContributionStats(rawContribs, config.ignore);
     const repoStats = computeRepositoryStats(rawRepos, config, "StrayDragon");
+    const recentActivityStats = computeRecentActivityStats(rawRecent, config, {
+      seed: "render-test-seed",
+    });
 
     const run1 = renderAllBlocks({
       config,
       profile,
       contributionStats,
+      recentActivityStats,
       repoStats,
       fonts,
       artRootDir: "assets/art",
@@ -44,6 +51,7 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
       config,
       profile,
       contributionStats,
+      recentActivityStats,
       repoStats,
       fonts,
       artRootDir: "assets/art",
@@ -99,13 +107,51 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     // Default config disables sections.year (GitHub native graph suffices)
     expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/year/"))).toBe(false);
 
-    // Default config hides blog pills and sidebar-duplicate header fields
+    // Default config hides blog, email, and awesome-stars footer pills (awesome-stars lives in "其他")
     expect(
       run1.assets.some((a) => a.relPath.startsWith("assets/generated/header/blog-link/")),
     ).toBe(false);
     expect(
       run1.assets.some((a) => a.relPath.startsWith("assets/generated/footer/link-blog/")),
     ).toBe(false);
+    expect(
+      run1.assets.some((a) => a.relPath.startsWith("assets/generated/footer/link-email/")),
+    ).toBe(false);
+    expect(
+      run1.assets.some((a) => a.relPath.startsWith("assets/generated/footer/link-awesome-stars/")),
+    ).toBe(false);
+    expect(
+      run1.assets.some(
+        (a) => a.relPath === "assets/generated/more-projects/chip-awesome-stars/light.svg",
+      ),
+    ).toBe(true);
+
+    // Recent activity ("最近在干什么") heading + origami art + public capsules + private fun capsule
+    const recentHeading = run1.assets.find(
+      (a) => a.relPath === "assets/generated/recent-activity/heading/light.svg",
+    );
+    expect(recentHeading?.content).toContain("@keyframes artWaveDraw");
+    expect(recentHeading?.content).toContain("art-wave");
+    expect(recentHeading?.content).toContain("art-float");
+    expect(recentHeading?.content).toContain("art-pulse");
+    expect(recentHeading?.content).toContain("prefers-reduced-motion:reduce");
+    expect(
+      run1.assets.some(
+        (a) => a.relPath === "assets/generated/recent-activity/repo-straydragon-xylitol/light.svg",
+      ),
+    ).toBe(true);
+    const privateCapsule = run1.assets.find(
+      (a) => a.relPath === "assets/generated/recent-activity/private/dark.svg",
+    );
+    expect(privateCapsule?.content).toContain("ra-pulse");
+    expect(privateCapsule?.content).toContain("prefers-reduced-motion:reduce");
+
+    // Every configured private alias must shape cleanly with zero missing (.notdef) glyphs
+    for (const alias of config.recent_activity.private_aliases) {
+      expect(
+        fonts.measureWidth(alias, "body", 14, "recent_activity.private_aliases"),
+      ).toBeGreaterThan(0);
+    }
 
     // Short Chinese category title ("其他") is compact and horizontally centered
     const otherCatSvg = run1.assets.find(
@@ -126,6 +172,7 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
       config,
       profile,
       contributionStats,
+      recentActivityStats,
       repoStats,
       artState: run1.artState,
     });
@@ -178,6 +225,18 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(readme).not.toContain("assets/generated/year/heading/");
     expect(readme).not.toContain("assets/generated/header/blog-link/");
     expect(readme).not.toContain("assets/generated/footer/link-blog/");
+    expect(readme).not.toContain("assets/generated/footer/link-email/");
+    expect(readme).not.toContain("assets/generated/footer/link-awesome-stars/");
+    expect(readme).not.toContain("<p></p>");
+    expect(readme).not.toContain("#### Links");
+    expect(readme).toContain("[awesome-stars](https://github.com/StrayDragon/awesome-stars)");
+    expect(readme).toContain("assets/generated/recent-activity/heading/");
+    expect(readme).toContain(
+      '<a href="https://github.com/StrayDragon/xylitol"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/StrayDragon/StrayDragon/0123456789abcdef0123456789abcdef01234567/assets/generated/recent-activity/repo-straydragon-xylitol/dark.svg">',
+    );
+    expect(readme).toContain("assets/generated/recent-activity/private/");
+    expect(readme).toContain("#### 最近在干什么");
+    expect(readme).toContain(`- ${recentActivityStats.privateItem?.alias}`);
     expect(readme).not.toContain(profile.name ?? "");
     expect(readme).not.toContain(profile.location ?? "");
     expect(readme).not.toContain(profile.bio ?? "");
@@ -206,6 +265,14 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
         ...baseCfg.links,
         blog: {
           ...baseCfg.links.blog,
+          show: true,
+        },
+        email: {
+          ...baseCfg.links.email,
+          show: true,
+        },
+        awesome_stars: {
+          ...baseCfg.links.awesome_stars,
           show: true,
         },
       },
@@ -246,6 +313,9 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     ).toBe(true);
     expect(readme).toContain("assets/generated/header/blog-link/");
     expect(readme).toContain("assets/generated/footer/link-blog/");
+    expect(readme).toContain("assets/generated/footer/link-email/");
+    expect(readme).toContain("assets/generated/footer/link-awesome-stars/");
+    expect(readme).toContain("#### Links");
     expect(readme).toContain("L8ng · Beijing, China");
     expect(readme).toContain("Building practical AI Agent");
   });

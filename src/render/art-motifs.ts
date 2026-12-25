@@ -247,6 +247,56 @@ export function drawSectionArtMotif(
     return;
   }
 
+  if (sectionKey === "recent_activity") {
+    // Origami Little Owl perched on a botanical twig + floating holographic spark
+    doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
+    // Soft water reflection below wave
+    doc.add(
+      `<g opacity="0.16" transform="translate(0,104) scale(1,-0.34)">` +
+        `<polygon points="36,52 58,24 80,52" fill="${c.botMid}"/>` +
+        `</g>`,
+    );
+    // Mossy branch + origami leaves resting along wave
+    doc.add(
+      `<path d="M 12 52 Q 56 47 104 52" stroke="${c.leafDark}" stroke-width="2.1" stroke-linecap="round" fill="none"/>`,
+    );
+    doc.add(`<polygon points="22,50 14,39 27,44 29,50" fill="${c.leafLight}"/>`);
+    doc.add(`<polygon points="22,50 27,44 29,50" fill="${c.leafMid}"/>`);
+    doc.add(`<polygon points="88,50 98,38 102,48 92,51" fill="${c.leafLight}"/>`);
+    doc.add(`<polygon points="88,50 98,38 92,51" fill="${c.leafMid}"/>`);
+    // Faceted Origami Little Owl perched calmly
+    // Body & folded wing
+    doc.add(`<polygon points="44,50 48,30 68,30 72,50" fill="${c.botLight}"/>`);
+    doc.add(`<polygon points="58,30 68,30 72,50 58,50" fill="${c.botMid}" opacity="0.8"/>`);
+    doc.add(`<polygon points="44,50 48,34 56,43 52,50" fill="${c.mountainDark}" opacity="0.55"/>`);
+    doc.add(`<polygon points="72,50 68,34 60,43 64,50" fill="${c.mountainDark}" opacity="0.65"/>`);
+    // Chest diamond plumage
+    doc.add(`<polygon points="58,36 62,43 58,49 54,43" fill="${c.foxCream}" opacity="0.9"/>`);
+    // Owl ear tufts
+    doc.add(`<polygon points="47,26 44,17 53,23" fill="${c.botDark}"/>`);
+    doc.add(`<polygon points="69,26 72,17 63,23" fill="${c.botDark}"/>`);
+    // Faceted owl head
+    doc.add(`<polygon points="46,28 52,21 64,21 70,28 66,35 50,35" fill="${c.botLight}"/>`);
+    doc.add(`<polygon points="58,21 64,21 70,28 66,35 58,35" fill="${c.botMid}" opacity="0.6"/>`);
+    // Expressive bright eyes + tiny warm beak
+    doc.add(`<circle cx="53.5" cy="27.5" r="3.4" fill="${c.botVisor}"/>`);
+    doc.add(`<circle cx="62.5" cy="27.5" r="3.4" fill="${c.botVisor}"/>`);
+    doc.add(`<circle cx="53.5" cy="27.5" r="1.5" fill="${c.accentGlow}"/>`);
+    doc.add(`<circle cx="62.5" cy="27.5" r="1.5" fill="${c.accentGlow}"/>`);
+    doc.add(`<polygon points="58,29.5 60.2,32 58,34 55.8,32" fill="${c.foxMid}"/>`);
+    // Floating geometric tech radar/spark above right
+    doc.add(`<g class="art-float">`);
+    doc.add(
+      `<circle cx="86" cy="20" r="8.5" stroke="${c.wave}" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.72" fill="none"/>`,
+    );
+    doc.add(`<polygon class="art-pulse" points="86,14 90,20 86,26 82,20" fill="${c.accentGlow}"/>`);
+    doc.add(`</g>`);
+    // Tiny secondary twinkle on left
+    doc.add(`<polygon class="art-pulse" points="32,21 34,24 32,27 30,24" fill="${c.foxLight}"/>`);
+    doc.add(`</g>`);
+    return;
+  }
+
   // Default / "year": Origami Little Sky-Dragon & Misty Mountain Peaks
   doc.add(`<g transform="translate(${r2(tx)},${r2(ty)})">`);
   // Layered low-poly misty mountains

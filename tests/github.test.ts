@@ -4,6 +4,7 @@ import { withRetry } from "../src/github/client.ts";
 import { GitHubFetchError, resolveGitHubContext } from "../src/github/context.ts";
 import { parsePublicCalendarHtml } from "../src/github/contributions.ts";
 import { fetchPublicProfile } from "../src/github/profile.ts";
+import { fetchRecentActivityGraphql } from "../src/github/recent-activity.ts";
 import { fetchTrackedRepositories } from "../src/github/repositories.ts";
 
 describe("GitHub data layer (AC-07, AC-13, AC-17, AC-21)", () => {
@@ -141,5 +142,116 @@ describe("GitHub data layer (AC-07, AC-13, AC-17, AC-21)", () => {
     expect(() =>
       parsePublicCalendarHtml("<div>changed</div>", "StrayDragon", "Asia/Shanghai"),
     ).toThrow(GitHubFetchError);
+  });
+
+  test("fetchRecentActivityGraphql aggregates public activity, strips private/archived repos, and retains restrictedContributionsCount", async () => {
+    const mockGql = async <T>() =>
+      ({
+        user: {
+          contributionsCollection: {
+            restrictedContributionsCount: 27,
+            commitContributionsByRepository: [
+              {
+                repository: {
+                  name: "super-secret-private-repo",
+                  nameWithOwner: "StrayDragon/super-secret-private-repo",
+                  owner: { login: "StrayDragon" },
+                  url: "https://github.com/StrayDragon/super-secret-private-repo",
+                  description: "secret",
+                  isPrivate: true,
+                  visibility: "PRIVATE",
+                  isArchived: false,
+                  pushedAt: "2026-12-24T00:00:00Z",
+                  primaryLanguage: { name: "Rust", color: "#dea584" },
+                },
+                contributions: { totalCount: 99 },
+              },
+              {
+                repository: {
+                  name: "dify-openapi",
+                  nameWithOwner: "StrayDragon/dify-openapi",
+                  owner: { login: "StrayDragon" },
+                  url: "https://github.com/StrayDragon/dify-openapi",
+                  description: "archived",
+                  isPrivate: false,
+                  visibility: "PUBLIC",
+                  isArchived: true,
+                  pushedAt: "2026-12-23T00:00:00Z",
+                  primaryLanguage: { name: "Python", color: "#3572A5" },
+                },
+                contributions: { totalCount: 15 },
+              },
+              {
+                repository: {
+                  name: "xylitol",
+                  nameWithOwner: "StrayDragon/xylitol",
+                  owner: { login: "StrayDragon" },
+                  url: "https://github.com/StrayDragon/xylitol",
+                  description: "agent",
+                  isPrivate: false,
+                  visibility: "PUBLIC",
+                  isArchived: false,
+                  pushedAt: "2026-12-24T10:00:00Z",
+                  primaryLanguage: { name: "Rust", color: "#dea584" },
+                },
+                contributions: { totalCount: 10 },
+              },
+            ],
+            pullRequestContributionsByRepository: [
+              {
+                repository: {
+                  name: "xylitol",
+                  nameWithOwner: "StrayDragon/xylitol",
+                  owner: { login: "StrayDragon" },
+                  url: "https://github.com/StrayDragon/xylitol",
+                  description: "agent",
+                  isPrivate: false,
+                  visibility: "PUBLIC",
+                  isArchived: false,
+                  pushedAt: "2026-12-24T10:00:00Z",
+                  primaryLanguage: { name: "Rust", color: "#dea584" },
+                },
+                contributions: { totalCount: 5 },
+              },
+            ],
+            issueContributionsByRepository: [
+              {
+                repository: {
+                  name: "llman",
+                  nameWithOwner: "StrayDragon/llman",
+                  owner: { login: "StrayDragon" },
+                  url: "https://github.com/StrayDragon/llman",
+                  description: "cli",
+                  isPrivate: false,
+                  visibility: "PUBLIC",
+                  isArchived: false,
+                  pushedAt: "2026-12-20T10:00:00Z",
+                  primaryLanguage: { name: "Rust", color: "#dea584" },
+                },
+                contributions: { totalCount: 3 },
+              },
+            ],
+          },
+        },
+      }) as T;
+
+    const raw = await fetchRecentActivityGraphql(
+      mockGql,
+      "StrayDragon",
+      30,
+      "Asia/Shanghai",
+      new Date("2026-12-25T00:00:00Z"),
+    );
+
+    expect(raw.restrictedContributionsCount).toBe(27);
+    expect(raw.publicRepos).toHaveLength(2);
+    expect(raw.publicRepos[0]?.name).toBe("xylitol");
+    expect(raw.publicRepos[0]?.contributionsCount).toBe(15); // 10 commits + 5 PRs
+    expect(raw.publicRepos[1]?.name).toBe("llman");
+    expect(raw.publicRepos[1]?.contributionsCount).toBe(3);
+
+    const serialized = JSON.stringify(raw);
+    expect(serialized).not.toContain("super-secret-private-repo");
+    expect(serialized).not.toContain("dify-openapi");
   });
 });

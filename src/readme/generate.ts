@@ -1,8 +1,14 @@
 import type { ProfileConfig } from "../config/schema.ts";
+import { slugifyActivityRepo } from "../render/blocks/recent-activity.ts";
 import type { GeneratedSvgAsset } from "../render/blocks/shared.ts";
 import type { RenderAllResult } from "../render/index.ts";
 import { escapeXml } from "../render/svg.ts";
-import type { ContributionsStats, RawProfileData, RepositoriesStats } from "../stats/types.ts";
+import type {
+  ContributionsStats,
+  RawProfileData,
+  RecentActivityStats,
+  RepositoriesStats,
+} from "../stats/types.ts";
 
 export const IMAGE_SHA_PLACEHOLDER = "__IMAGE_SHA__";
 
@@ -21,6 +27,7 @@ export interface GenerateReadmeParams {
   config: ProfileConfig;
   profile: RawProfileData;
   contributionStats: ContributionsStats | null;
+  recentActivityStats?: RecentActivityStats | null;
   repoStats: RepositoriesStats;
   artState: RenderAllResult["artState"];
 }
@@ -122,7 +129,7 @@ function buildYearAlt(config: ProfileConfig, stats: ContributionsStats): string 
  * search engines and AI/LLM crawlers (GEO), without adding visual clutter or images.
  */
 function buildGeoTextIndex(params: GenerateReadmeParams): string {
-  const { owner, config, profile, contributionStats, repoStats } = params;
+  const { owner, config, profile, contributionStats, recentActivityStats, repoStats } = params;
   const lines: string[] = [];
 
   lines.push("<details>");
@@ -174,6 +181,23 @@ function buildGeoTextIndex(params: GenerateReadmeParams): string {
     }
   }
 
+  if (
+    config.sections.recent_activity &&
+    recentActivityStats &&
+    (recentActivityStats.publicItems.length > 0 || recentActivityStats.privateItem)
+  ) {
+    lines.push("");
+    lines.push(`#### ${config.labels.recent_activity}`);
+    lines.push("");
+    for (const item of recentActivityStats.publicItems) {
+      const langPart = item.primaryLanguage?.name ? ` (${item.primaryLanguage.name})` : "";
+      lines.push(`- [${item.repo}](${item.url})${langPart}`);
+    }
+    if (recentActivityStats.privateItem) {
+      lines.push(`- ${recentActivityStats.privateItem.alias}`);
+    }
+  }
+
   if (config.sections.year && contributionStats) {
     lines.push("");
     lines.push(`#### ${config.labels.year}`);
@@ -193,15 +217,23 @@ function buildGeoTextIndex(params: GenerateReadmeParams): string {
     lines.push(yearParts.join("，"));
   }
 
-  lines.push("");
-  lines.push("#### Links");
-  lines.push("");
+  const geoLinks: string[] = [];
   if (config.links.blog.show) {
-    lines.push(`- ${config.links.blog.label}: ${profile.blog}`);
+    geoLinks.push(`- ${config.links.blog.label}: ${profile.blog}`);
   }
-  lines.push(`- ${config.links.email.label}: ${config.links.email.address}`);
-  const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
-  lines.push(`- [${config.links.awesome_stars.label}](${awesomeUrl})`);
+  if (config.links.email.show) {
+    geoLinks.push(`- ${config.links.email.label}: ${config.links.email.address}`);
+  }
+  if (config.links.awesome_stars.show) {
+    const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
+    geoLinks.push(`- [${config.links.awesome_stars.label}](${awesomeUrl})`);
+  }
+  if (geoLinks.length > 0) {
+    lines.push("");
+    lines.push("#### Links");
+    lines.push("");
+    lines.push(...geoLinks);
+  }
   lines.push("");
   lines.push("</details>");
 
@@ -209,7 +241,17 @@ function buildGeoTextIndex(params: GenerateReadmeParams): string {
 }
 
 export function generateReadme(params: GenerateReadmeParams): string {
-  const { owner, repo, imageSha, config, profile, contributionStats, repoStats, artState } = params;
+  const {
+    owner,
+    repo,
+    imageSha,
+    config,
+    profile,
+    contributionStats,
+    recentActivityStats,
+    repoStats,
+    artState,
+  } = params;
   const blocks: string[] = [];
 
   // Internal generated marker (PRD 第 7 节)
@@ -297,7 +339,46 @@ export function generateReadme(params: GenerateReadmeParams): string {
     }
   }
 
-  // 4. Year (merged heading + chart in a single responsive SVG)
+  // 4. Recent Activity ("最近在干什么": active public repos + fun sanitized private status)
+  if (
+    config.sections.recent_activity &&
+    recentActivityStats &&
+    (recentActivityStats.publicItems.length > 0 || recentActivityStats.privateItem)
+  ) {
+    const headingPic = renderResponsiveUnit(
+      owner,
+      repo,
+      imageSha,
+      "assets/generated/recent-activity/heading",
+      config.labels.recent_activity,
+    );
+    const activityCapsules: string[] = recentActivityStats.publicItems.map((item) => {
+      const slug = slugifyActivityRepo(item.nameWithOwner);
+      const langPart = item.primaryLanguage?.name ? `（${item.primaryLanguage.name}）` : "";
+      return renderPairedUnit(
+        owner,
+        repo,
+        imageSha,
+        `assets/generated/recent-activity/repo-${slug}`,
+        `${item.repo}${langPart}，近期活跃项目，点击访问仓库`,
+        item.url,
+      );
+    });
+    if (recentActivityStats.privateItem) {
+      activityCapsules.push(
+        renderPairedUnit(
+          owner,
+          repo,
+          imageSha,
+          "assets/generated/recent-activity/private",
+          `${recentActivityStats.privateItem.alias}（近期状态）`,
+        ),
+      );
+    }
+    blocks.push(`<p>${headingPic}<br>\n${activityCapsules.join("&nbsp;")}</p>`);
+  }
+
+  // 5. Year (merged heading + chart in a single responsive SVG; default off)
   if (config.sections.year && contributionStats) {
     const yearAlt = buildYearAlt(config, contributionStats);
     blocks.push(
@@ -305,8 +386,7 @@ export function generateReadme(params: GenerateReadmeParams): string {
     );
   }
 
-  // 5. Footer (clickable links + optional visual + optional signature; blog is optional & off by default)
-  const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
+  // 6. Footer (optional clickable links + optional visual + optional signature; links default off)
   const footerLinks: string[] = [];
   if (config.links.blog.show) {
     footerLinks.push(
@@ -320,25 +400,34 @@ export function generateReadme(params: GenerateReadmeParams): string {
       ),
     );
   }
-  footerLinks.push(
-    renderPairedUnit(
-      owner,
-      repo,
-      imageSha,
-      "assets/generated/footer/link-email",
-      `${config.links.email.label}（${config.links.email.address}）`,
-      `mailto:${config.links.email.address}`,
-    ),
-    renderPairedUnit(
-      owner,
-      repo,
-      imageSha,
-      "assets/generated/footer/link-awesome-stars",
-      `${config.links.awesome_stars.label}（${awesomeUrl}）`,
-      awesomeUrl,
-    ),
-  );
-  blocks.push(`<p>${footerLinks.join("&nbsp;&nbsp;")}</p>`);
+  if (config.links.email.show) {
+    footerLinks.push(
+      renderPairedUnit(
+        owner,
+        repo,
+        imageSha,
+        "assets/generated/footer/link-email",
+        `${config.links.email.label}（${config.links.email.address}）`,
+        `mailto:${config.links.email.address}`,
+      ),
+    );
+  }
+  if (config.links.awesome_stars.show) {
+    const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
+    footerLinks.push(
+      renderPairedUnit(
+        owner,
+        repo,
+        imageSha,
+        "assets/generated/footer/link-awesome-stars",
+        `${config.links.awesome_stars.label}（${awesomeUrl}）`,
+        awesomeUrl,
+      ),
+    );
+  }
+  if (footerLinks.length > 0) {
+    blocks.push(`<p>${footerLinks.join("&nbsp;&nbsp;")}</p>`);
+  }
 
   if (artState.footerVisualEnabled) {
     const anyPlaceholder =

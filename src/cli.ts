@@ -5,19 +5,23 @@ import { createGraphqlClient } from "./github/client.ts";
 import { resolveGitHubContext } from "./github/context.ts";
 import { fetchContributionsGraphql, fetchPublicCalendarPage } from "./github/contributions.ts";
 import { fetchPublicProfile } from "./github/profile.ts";
+import { fetchRecentActivityGraphql } from "./github/recent-activity.ts";
 import { fetchTrackedRepositories } from "./github/repositories.ts";
 import { compareVisibleDiffWithHead, extractCurrentImageSha } from "./readme/diff.ts";
 import { generateReadme, IMAGE_SHA_PLACEHOLDER, validateReadmeOutput } from "./readme/generate.ts";
 import { FontRegistry } from "./render/fonts.ts";
 import { renderAllBlocks } from "./render/index.ts";
 import { computeContributionStats } from "./stats/ignore.ts";
+import { computeRecentActivityStats } from "./stats/recent-activity.ts";
 import { computeRepositoryStats } from "./stats/repositories.ts";
 import type {
   ContributionsStats,
   FetchMetaFile,
   RawContributionsFile,
   RawProfileData,
+  RawRecentActivityFile,
   RawRepositoriesFile,
+  RecentActivityStats,
   RepositoriesStats,
 } from "./stats/types.ts";
 
@@ -107,11 +111,26 @@ async function runFetch(repoRoot: string, args: CliArgs) {
     }
   }
 
+  let recentActivity: RawRecentActivityFile | null = null;
+  let recentActivitySource = "skipped";
+  if (config.sections.recent_activity) {
+    recentActivity = await fetchRecentActivityGraphql(
+      gql,
+      ctx.owner,
+      config.recent_activity.window_days,
+      config.auto.contributions.timezone,
+    );
+    recentActivitySource = "graphql";
+  }
+
   const rawDir = join(repoRoot, "data/raw");
   writeJson(join(rawDir, "profile.json"), profile);
   writeJson(join(rawDir, "repositories.json"), repositories);
   if (contributions) {
     writeJson(join(rawDir, "contributions.json"), contributions);
+  }
+  if (recentActivity) {
+    writeJson(join(rawDir, "recent-activity.json"), recentActivity);
   }
 
   const meta: FetchMetaFile = {
@@ -122,12 +141,15 @@ async function runFetch(repoRoot: string, args: CliArgs) {
       profile: "graphql",
       repositories: "graphql",
       contributions: contribSource,
+      recentActivity: recentActivitySource,
       languagesFetched: config.sections.year && config.auto.languages.show,
       recentReposFetched: config.sections.year && config.auto.recent_repos.show,
     },
   };
   writeJson(join(rawDir, "fetch-meta.json"), meta);
-  console.log(`[fetch] 完成: 已写入 data/raw/ (contributions=${contribSource})`);
+  console.log(
+    `[fetch] 完成: 已写入 data/raw/ (contributions=${contribSource}, recentActivity=${recentActivitySource})`,
+  );
 }
 
 async function runCompute(repoRoot: string, args: CliArgs) {
@@ -151,12 +173,22 @@ async function runCompute(repoRoot: string, args: CliArgs) {
     }
   }
 
+  let recentActivityStats: RecentActivityStats | null = null;
+  if (config.sections.recent_activity && existsSync(join(rawDir, "recent-activity.json"))) {
+    const rawRecent = readJson<RawRecentActivityFile>(join(rawDir, "recent-activity.json"));
+    recentActivityStats = computeRecentActivityStats(rawRecent, config);
+    writeJson(join(statsDir, "recent-activity.json"), recentActivityStats);
+    for (const w of recentActivityStats.warnings) {
+      console.warn(`[compute/warn] ${w}`);
+    }
+  }
+
   for (const w of repoStats.warnings) {
     console.warn(`[compute/warn] ${w}`);
   }
 
   console.log(
-    `[compute] 完成: featured=${repoStats.featured.length}, total_contributions=${contribStats?.total ?? "skipped"}`,
+    `[compute] 完成: featured=${repoStats.featured.length}, recent_activity=${recentActivityStats ? `${recentActivityStats.publicItems.length} public${recentActivityStats.privateItem ? " + private" : ""}` : "skipped"}, total_contributions=${contribStats?.total ?? "skipped"}`,
   );
 }
 
@@ -175,6 +207,10 @@ async function runRender(repoRoot: string, args: CliArgs) {
     config.sections.year && existsSync(join(statsDir, "contributions.json"))
       ? readJson<ContributionsStats>(join(statsDir, "contributions.json"))
       : null;
+  const recentActivityStats =
+    config.sections.recent_activity && existsSync(join(statsDir, "recent-activity.json"))
+      ? readJson<RecentActivityStats>(join(statsDir, "recent-activity.json"))
+      : null;
 
   const fonts = await FontRegistry.create(join(repoRoot, "assets/fonts"));
   try {
@@ -182,6 +218,7 @@ async function runRender(repoRoot: string, args: CliArgs) {
       config,
       profile,
       contributionStats: contribStats,
+      recentActivityStats,
       repoStats,
       fonts,
       artRootDir: join(repoRoot, "assets/art"),
@@ -218,6 +255,7 @@ async function runRender(repoRoot: string, args: CliArgs) {
       config,
       profile,
       contributionStats: contribStats,
+      recentActivityStats,
       repoStats,
       artState: rendered.artState,
     });
