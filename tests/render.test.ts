@@ -382,8 +382,8 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     const rawContribs = makeBaselineContributionsFixture();
     const rawRepos = makeFixtureRepositories();
     const xylitolMeta = rawRepos.repositories.xylitol;
-    const llmanMeta = rawRepos.repositories.llman;
-    if (!xylitolMeta || !llmanMeta) throw new Error("missing fixture repos");
+    const crystalithMeta = rawRepos.repositories.crystalith;
+    if (!xylitolMeta || !crystalithMeta) throw new Error("missing fixture repos");
     rawRepos.repositories.xylitol = {
       ...xylitolMeta,
       logo: {
@@ -392,12 +392,12 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
         sourcePath: "assets/logo.svg",
       },
     };
-    rawRepos.repositories.llman = {
-      ...llmanMeta,
+    rawRepos.repositories.crystalith = {
+      ...crystalithMeta,
       logo: {
         mediaType: "image/png",
         data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-        sourcePath: "assets/logo.png",
+        sourcePath: "apps/web/public/logo192.png",
       },
     };
 
@@ -415,8 +415,8 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     const xylitolSvg = rendered.assets.find(
       (a) => a.relPath === "assets/generated/featured/item-xylitol/light.svg",
     )?.content;
-    const llmanSvg = rendered.assets.find(
-      (a) => a.relPath === "assets/generated/featured/item-llman/dark.svg",
+    const crystalithSvg = rendered.assets.find(
+      (a) => a.relPath === "assets/generated/featured/item-crystalith/dark.svg",
     )?.content;
     const scalimSvg = rendered.assets.find(
       (a) => a.relPath === "assets/generated/featured/item-scalim/light.svg",
@@ -425,8 +425,8 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     // Standardized 38x38 container + 26x26 inner SVG / base64 PNG / geometric monogram
     expect(xylitolSvg).toContain('width="38" height="38" rx="10"');
     expect(xylitolSvg).toContain('width="26" height="26" viewBox="0 0 24 24"');
-    expect(llmanSvg).toContain('width="38" height="38" rx="10"');
-    expect(llmanSvg).toContain('href="data:image/png;base64,');
+    expect(crystalithSvg).toContain('width="38" height="38" rx="10"');
+    expect(crystalithSvg).toContain('href="data:image/png;base64,');
     expect(scalimSvg).toContain('width="38" height="38" rx="10"');
     expect(scalimSvg).not.toContain("<text");
   });

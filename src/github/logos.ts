@@ -5,15 +5,19 @@ const MAX_LOGO_BYTES = 80 * 1024;
 
 export const DEFAULT_LOGO_CANDIDATES = [
   "assets/logo.svg",
+  "docs/assets/logo.svg",
   "assets/icon.svg",
   "logo.svg",
   "docs/logo.svg",
   ".github/logo.svg",
   "assets/logo.png",
+  "docs/assets/logo.png",
   "assets/icon.png",
   "logo.png",
   "docs/logo.png",
   ".github/logo.png",
+  "assets/logo.webp",
+  "docs/assets/logo.webp",
 ] as const;
 
 function detectMediaType(

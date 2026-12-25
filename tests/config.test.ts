@@ -11,7 +11,7 @@ import { UNPUBLISHED_COMMENTED_REPOS } from "./fixtures.ts";
 const defaultYaml = readFileSync("data/profile.yml", "utf8");
 
 describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
-  test("default data/profile.yml passes strict validation with exactly 33 public projects & 5 categories", () => {
+  test("default data/profile.yml passes strict validation with exactly 32 public projects & 5 categories", () => {
     const cfg = loadProfileConfig("data/profile.yml");
     expect(cfg.version).toBe(1);
     expect(cfg.header.show_name).toBe(false);
@@ -33,15 +33,23 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
     expect(cfg.recent_activity.public_limit).toBe(4);
     expect(cfg.recent_activity.private_aliases.length).toBeGreaterThanOrEqual(6);
     expect(cfg.featured.show_stars).toBe(false);
-    expect(cfg.featured.items).toHaveLength(6);
+    expect(cfg.featured.items).toHaveLength(5);
+    expect(cfg.featured.items.some((i) => i.repo === "llman")).toBe(false);
+    expect(cfg.featured.items.find((i) => i.repo === "crystalith")?.logo).toBe(
+      "apps/web/public/logo192.png",
+    );
+    expect(cfg.featured.items.find((i) => i.repo === "scalim")?.logo).toBe("docs/assets/logo.svg");
+    expect(cfg.featured.items.find((i) => i.repo === "lush-collections")?.logo).toBe(
+      "docs/assets/logo.svg",
+    );
     expect(cfg.more_projects.categories).toHaveLength(5);
 
     const otherCat = cfg.more_projects.categories.find((c) => c.title === "其他");
     expect(otherCat?.repos).toContain("awesome-stars");
 
     const visible = getVisibleProjectRepos(cfg);
-    expect(visible).toHaveLength(33);
-    expect(new Set(visible).size).toBe(33);
+    expect(visible).toHaveLength(32);
+    expect(new Set(visible).size).toBe(32);
 
     for (const privateRepo of UNPUBLISHED_COMMENTED_REPOS) {
       expect(visible).not.toContain(privateRepo);
