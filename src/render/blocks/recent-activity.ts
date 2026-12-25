@@ -9,6 +9,7 @@ const CAPSULE_HEIGHT = 36;
 
 const ACTIVITY_CAPSULE_STYLE =
   "@keyframes raPulse{0%,100%{opacity:.52}50%{opacity:1}}" +
+  "@keyframes raIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}" +
   ".ra-pulse{animation:raPulse 3s ease-in-out infinite}";
 
 export function slugifyActivityRepo(nameWithOwner: string): string {
@@ -24,6 +25,7 @@ function renderPublicActivityCapsule(
   ctx: RenderContext,
   item: RecentPublicActivityItem,
   theme: Theme,
+  index = 0,
 ): string {
   const palette = PALETTES[theme];
   const fontSize = 14;
@@ -62,9 +64,13 @@ function renderPublicActivityCapsule(
       ? item.primaryLanguage.color
       : palette.accentGraphic;
 
+  const delay = r2(0.06 + index * 0.08);
   const doc = new SvgDocument(width, height);
-  doc.addStyle(ACTIVITY_CAPSULE_STYLE);
+  doc.addStyle(
+    `${ACTIVITY_CAPSULE_STYLE}.ra-in{animation:raIn .48s cubic-bezier(.22,1,.36,1) ${delay}s both}`,
+  );
 
+  doc.add('<g class="ra-in">');
   doc.add(
     `<rect x="0.75" y="0.75" width="${r2(width - 1.5)}" height="${r2(height - 1.5)}" rx="18" fill="${palette.chipBg}" stroke="${palette.chipBorder}" stroke-width="1.2"/>`,
   );
@@ -101,10 +107,16 @@ function renderPublicActivityCapsule(
     });
   }
 
+  doc.add("</g>");
   return doc.toString();
 }
 
-function renderPrivateActivityCapsule(ctx: RenderContext, alias: string, theme: Theme): string {
+function renderPrivateActivityCapsule(
+  ctx: RenderContext,
+  alias: string,
+  theme: Theme,
+  index = 0,
+): string {
   const palette = PALETTES[theme];
   const fontSize = 14;
   const padLeft = 14;
@@ -119,9 +131,13 @@ function renderPrivateActivityCapsule(ctx: RenderContext, alias: string, theme: 
   const softBg = theme === "light" ? "#f4f7fe" : "#151e30";
   const softStroke = theme === "light" ? "#9ab5ee" : "#3a558c";
 
+  const delay = r2(0.06 + index * 0.08);
   const doc = new SvgDocument(width, height);
-  doc.addStyle(ACTIVITY_CAPSULE_STYLE);
+  doc.addStyle(
+    `${ACTIVITY_CAPSULE_STYLE}.ra-in{animation:raIn .48s cubic-bezier(.22,1,.36,1) ${delay}s both}`,
+  );
 
+  doc.add('<g class="ra-in">');
   doc.add(
     `<rect x="0.75" y="0.75" width="${r2(width - 1.5)}" height="${r2(height - 1.5)}" rx="18" fill="${softBg}" stroke="${softStroke}" stroke-width="1.2" stroke-dasharray="4 3"/>`,
   );
@@ -143,6 +159,7 @@ function renderPrivateActivityCapsule(ctx: RenderContext, alias: string, theme: 
     contextLabel: "recent_activity.private.alias",
   });
 
+  doc.add("</g>");
   return doc.toString();
 }
 
@@ -170,18 +187,23 @@ export function renderRecentActivityBlock(
       });
     }
 
-    for (const item of stats.publicItems) {
+    stats.publicItems.forEach((item, index) => {
       const slug = slugifyActivityRepo(item.nameWithOwner);
       assets.push({
         relPath: `assets/generated/recent-activity/repo-${slug}/${theme}.svg`,
-        content: renderPublicActivityCapsule(ctx, item, theme),
+        content: renderPublicActivityCapsule(ctx, item, theme, index),
       });
-    }
+    });
 
     if (stats.privateItem) {
       assets.push({
         relPath: `assets/generated/recent-activity/private/${theme}.svg`,
-        content: renderPrivateActivityCapsule(ctx, stats.privateItem.alias, theme),
+        content: renderPrivateActivityCapsule(
+          ctx,
+          stats.privateItem.alias,
+          theme,
+          stats.publicItems.length,
+        ),
       });
     }
   }

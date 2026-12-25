@@ -123,6 +123,7 @@ function renderFeaturedItemSvg(
   item: NormalizedFeaturedItem,
   theme: Theme,
   viewport: Viewport,
+  index = 0,
 ): string {
   const palette = PALETTES[theme];
   const isWide = viewport === "wide";
@@ -148,18 +149,32 @@ function renderFeaturedItemSvg(
   const descStartY = titleY + 25;
   const height = Math.max(isWide ? 84 : 96, Math.ceil(descStartY + descLines.length * lineH + 10));
 
+  const cardDelay = r2(0.08 + index * 0.11);
+  const descDelay = r2(0.16 + index * 0.11);
+  const lineDelay = r2(0.18 + index * 0.11);
+
   const doc = new SvgDocument(width, height);
   doc.addDotCanvas(palette);
   doc.addStyle(
     "@keyframes fPulse{0%,100%{opacity:.5}50%{opacity:1}}" +
-      "@keyframes fIn{from{opacity:0}to{opacity:1}}" +
+      "@keyframes fRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}" +
+      "@keyframes fLogo{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}" +
+      "@keyframes fFade{from{opacity:0}to{opacity:1}}" +
+      "@keyframes fLineDraw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}" +
       ".f-dot{animation:fPulse 3.2s ease-in-out infinite}" +
-      ".f-in{animation:fIn .55s ease-out both}",
+      `.f-card{animation:fRise .62s cubic-bezier(.22,1,.36,1) ${cardDelay}s both}` +
+      `.f-logo{transform-box:fill-box;transform-origin:center;animation:fLogo .52s cubic-bezier(.22,1,.36,1) ${cardDelay}s both}` +
+      `.f-desc{animation:fFade .5s ease-out ${descDelay}s both}` +
+      `.f-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:fLineDraw .72s cubic-bezier(.22,1,.36,1) ${lineDelay}s forwards}`,
   );
+
+  doc.add('<g class="f-card">');
 
   // Standardized 38x38 project logo (dynamic SVG/raster or cohesive geometric monogram)
   const logoY = Math.round((height - LOGO_BOX_SIZE) / 2) - 1;
+  doc.add('<g class="f-logo">');
   drawNormalizedProjectLogo(doc, ctx, item, theme, padX, Math.max(14, logoY));
+  doc.add("</g>");
 
   const titleX = padX + textOffset;
   const titleW = drawText(doc, ctx.fonts, {
@@ -169,7 +184,6 @@ function renderFeaturedItemSvg(
     x: titleX,
     y: titleY,
     fill: palette.accentText,
-    className: "f-in",
     contextLabel: `featured.items[${item.repo}].repo`,
   });
 
@@ -210,13 +224,16 @@ function renderFeaturedItemSvg(
       x: titleX,
       y: descStartY + idx * lineH,
       fill: palette.inkSecondary,
+      className: "f-desc",
       contextLabel: `featured.items[${item.repo}].description`,
     });
   });
 
-  // Subtle editorial hairline separator at bottom
+  doc.add("</g>");
+
+  // Subtle editorial hairline separator at bottom (progressive left-to-right draw)
   doc.add(
-    `<line x1="${r2(padX)}" y1="${r2(height - 1)}" x2="${r2(width - padX)}" y2="${r2(height - 1)}" stroke="${palette.lineDivider}" stroke-width="1" stroke-opacity="0.7"/>`,
+    `<path class="f-line" pathLength="1000" d="M ${r2(padX)} ${r2(height - 1)} L ${r2(width - padX)} ${r2(height - 1)}" stroke="${palette.lineDivider}" stroke-width="1" stroke-opacity="0.7" fill="none"/>`,
   );
 
   return doc.toString();
@@ -238,12 +255,12 @@ export function renderFeaturedBlock(
         content: renderSectionHeading(ctx, ctx.config.labels.featured, "featured", theme, viewport),
       });
 
-      for (const item of items) {
+      items.forEach((item, index) => {
         assets.push({
           relPath: `assets/generated/featured/item-${item.repo}/${suffix}`,
-          content: renderFeaturedItemSvg(ctx, item, theme, viewport),
+          content: renderFeaturedItemSvg(ctx, item, theme, viewport, index),
         });
-      }
+      });
     }
   }
 

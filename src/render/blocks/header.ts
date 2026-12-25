@@ -141,13 +141,13 @@ function renderHeaderMainSvg(
       ".h-in{animation:hFade .7s ease-out both}" +
       ".h-in-2{animation:hFade .7s ease-out .18s both}" +
       ".h-in-3{animation:hFade .7s ease-out .34s both}" +
-      ".h-ul{stroke-dasharray:1000;stroke-dashoffset:1000;animation:hDraw 1.05s cubic-bezier(.22,1,.36,1) .15s forwards}",
+      ".h-ul{stroke-dasharray:1000;stroke-dashoffset:1000;animation:hDraw 1.2s cubic-bezier(.22,1,.36,1) .15s forwards}",
   );
 
   // Warm bilingual hero greeting (Plan A: Chinese primary + italic English on same baseline)
-  let titleWidth: number;
+  let underlineSpanWidth: number;
   if (hasBilingualGreeting) {
-    titleWidth = drawText(doc, ctx.fonts, {
+    const zhTitleWidth = drawText(doc, ctx.fonts, {
       text: zhGreeting,
       role: "body",
       fontSize: zhTitleSize,
@@ -158,19 +158,21 @@ function renderHeaderMainSvg(
       className: "h-in",
       contextLabel: "header.greeting.zh",
     });
-    drawText(doc, ctx.fonts, {
+    const enTitleWidth = drawText(doc, ctx.fonts, {
       text: enGreeting,
       role: "display",
       fontSize: enTitleSize,
-      x: padX + titleWidth + greetingGap,
+      x: padX + zhTitleWidth + greetingGap,
       y: titleY,
       fill: palette.inkSecondary,
       strokeWeight: 0.38,
       className: "h-in",
       contextLabel: "header.greeting.en",
     });
+    // Include subtle +3px italic overhang allowance so the underline reaches the last English glyph cleanly
+    underlineSpanWidth = zhTitleWidth + greetingGap + enTitleWidth + 3;
   } else {
-    titleWidth = drawText(doc, ctx.fonts, {
+    underlineSpanWidth = drawText(doc, ctx.fonts, {
       text: profile.login,
       role: "display",
       fontSize: fallbackTitleSize,
@@ -183,13 +185,13 @@ function renderHeaderMainSvg(
     });
   }
 
-  // Optional header_underline art slot (or hand-drawn curved accent stroke hugging the primary Chinese title)
+  // Optional header_underline art slot (or hand-drawn curved accent stroke spanning full bilingual greeting)
   if (ctx.config.art.header_underline.enabled) {
     const resolved = resolveArtSlot(ctx.artRootDir, "header_underline", theme, viewport);
     if (resolved.kind === "placeholder") {
       ctx.warnings.add(resolved.warning);
     }
-    const ulWidth = Math.min(maxTextW, Math.max(120, titleWidth));
+    const ulWidth = Math.min(maxTextW, Math.max(120, underlineSpanWidth));
     if (resolved.kind === "art") {
       renderArtOrPlaceholder(doc, ctx.fonts, resolved, {
         x: padX,

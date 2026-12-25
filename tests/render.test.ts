@@ -100,6 +100,14 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(headerLight?.content).not.toContain("scale(0.01,-0.01)");
     expect(headerLight?.content).toContain("@keyframes hDraw");
     expect(headerLight?.content).toContain("prefers-reduced-motion:reduce");
+    // Curved blue underline spans across both Chinese and English greeting (not truncated to Chinese only)
+    const ulMatch = headerLight?.content.match(
+      /class="h-ul"[^>]*d="M ([0-9.]+) [0-9.]+ Q [0-9.]+ [0-9.]+ ([0-9.]+) /,
+    );
+    expect(ulMatch).not.toBeNull();
+    const ulSpan = Number(ulMatch?.[2] ?? 0) - Number(ulMatch?.[1] ?? 0);
+    const zhOnlyW = fonts.measureWidth(repoStats.heroGreeting?.zh ?? "", "body", 34, "test.zh");
+    expect(ulSpan).toBeGreaterThan(zhOnlyW + 80);
 
     // Editorial art dividers + header constellation with one-time entrance & low-frequency egg CSS animations
     expect(headerLight?.content).toContain("art-float");
@@ -182,10 +190,27 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
         (a) => a.relPath === "assets/generated/recent-activity/repo-straydragon-xylitol/light.svg",
       ),
     ).toBe(true);
+    // Featured project cards have staggered progressive entrance animations
+    const featuredCard0 = run1.assets.find(
+      (a) => a.relPath === "assets/generated/featured/item-xylitol/light.svg",
+    );
+    const featuredCard2 = run1.assets.find(
+      (a) => a.relPath === "assets/generated/featured/item-crystalith/light.svg",
+    );
+    expect(featuredCard0?.content).toContain("@keyframes fRise");
+    expect(featuredCard0?.content).toContain("@keyframes fLogo");
+    expect(featuredCard0?.content).toContain("@keyframes fLineDraw");
+    expect(featuredCard0?.content).toContain("f-card");
+    expect(featuredCard0?.content).toContain("f-line");
+    expect(featuredCard0?.content).toContain("0.08s both");
+    expect(featuredCard2?.content).toContain("0.3s both");
+
     const privateCapsule = run1.assets.find(
       (a) => a.relPath === "assets/generated/recent-activity/private/dark.svg",
     );
     expect(privateCapsule?.content).toContain("ra-pulse");
+    expect(privateCapsule?.content).toContain("@keyframes raIn");
+    expect(privateCapsule?.content).toContain("ra-in");
     expect(privateCapsule?.content).toContain("prefers-reduced-motion:reduce");
 
     // Every configured private alias must shape cleanly with zero missing (.notdef) glyphs
