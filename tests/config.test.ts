@@ -42,7 +42,6 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       { zh: "很高兴你路过这里", en: "Glad you stopped by" },
       { zh: "嗨，随便逛逛", en: "Hey, feel free to look around" },
       { zh: "愿你今天有好心情", en: "Have a good one today" },
-      { zh: "少点 Bug，早点下班", en: "Fewer bugs, earlier evenings" },
       { zh: "随手做点趁手的东西", en: "Making small, useful things" },
     ]);
     expect(cfg.featured.items.find((i) => i.repo === "scalim")?.logo).toBe(false);
@@ -196,7 +195,7 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       "  signature: { enabled: false }",
     ].join("\n");
     const parsed = parseProfileYaml(minimal);
-    expect(parsed.header.greetings).toHaveLength(5);
+    expect(parsed.header.greetings).toHaveLength(4);
     expect(parsed.header.greetings[0]).toEqual({
       zh: "很高兴你路过这里",
       en: "Glad you stopped by",

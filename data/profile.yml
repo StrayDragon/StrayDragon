@@ -11,8 +11,6 @@ header:
       en: "Hey, feel free to look around"
     - zh: "愿你今天有好心情"
       en: "Have a good one today"
-    - zh: "少点 Bug，早点下班"
-      en: "Fewer bugs, earlier evenings"
     - zh: "随手做点趁手的东西"
       en: "Making small, useful things"
   tagline_zh: "后端 / AI Agent 工程师 —— Python、Rust 与 LLM 工具"
