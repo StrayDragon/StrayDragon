@@ -1,6 +1,9 @@
 {
   "owner": "StrayDragon",
-  "heroGreeting": "Hope you have a lovely day",
+  "heroGreeting": {
+    "zh": "愿你今天也有好心情",
+    "en": "Hope you have a lovely day"
+  },
   "featured": [
     {
       "repo": "xylitol",
