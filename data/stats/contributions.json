@@ -6,16 +6,16 @@
     "timezone": "Asia/Shanghai",
     "weekStart": "sunday"
   },
-  "rawTotal": 20001,
-  "total": 18388,
-  "excludedTotal": 1613,
+  "rawTotal": 20002,
+  "total": 16074,
+  "excludedTotal": 3928,
   "hasExclusions": true,
   "peakWeek": {
-    "startDate": "2026-07-19",
-    "endDate": "2026-07-25",
-    "total": 1543
+    "startDate": "2026-03-15",
+    "endDate": "2026-03-21",
+    "total": 716
   },
-  "yMax": 1600,
+  "yMax": 800,
   "weeks": [
     {
       "startDate": "2025-12-21",
@@ -119,7 +119,7 @@
     {
       "startDate": "2026-03-08",
       "endDate": "2026-03-14",
-      "total": 878,
+      "total": 544,
       "rawTotal": 878,
       "complete": true,
       "dayCount": 7,
@@ -272,7 +272,7 @@
     {
       "startDate": "2026-07-05",
       "endDate": "2026-07-11",
-      "total": 1228,
+      "total": 484,
       "rawTotal": 1228,
       "complete": true,
       "dayCount": 7,
@@ -281,7 +281,7 @@
     {
       "startDate": "2026-07-12",
       "endDate": "2026-07-18",
-      "total": 0,
+      "total": 358,
       "rawTotal": 1613,
       "complete": true,
       "dayCount": 7,
@@ -290,7 +290,7 @@
     {
       "startDate": "2026-07-19",
       "endDate": "2026-07-25",
-      "total": 1543,
+      "total": 256,
       "rawTotal": 1543,
       "complete": true,
       "dayCount": 7,
@@ -326,7 +326,7 @@
     {
       "startDate": "2026-08-16",
       "endDate": "2026-08-22",
-      "total": 574,
+      "total": 266,
       "rawTotal": 574,
       "complete": true,
       "dayCount": 7,
@@ -488,8 +488,8 @@
     {
       "startDate": "2026-12-20",
       "endDate": "2026-12-25",
-      "total": 38,
-      "rawTotal": 38,
+      "total": 39,
+      "rawTotal": 39,
       "complete": false,
       "dayCount": 6,
       "excludedByWeekThreshold": false
@@ -1080,9 +1080,9 @@
     {
       "date": "2026-03-14",
       "rawCount": 334,
-      "count": 334,
+      "count": 0,
       "weekday": 6,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-03-15",
@@ -1899,30 +1899,30 @@
     {
       "date": "2026-07-09",
       "rawCount": 238,
-      "count": 238,
+      "count": 0,
       "weekday": 4,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-10",
       "rawCount": 280,
-      "count": 280,
+      "count": 0,
       "weekday": 5,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-11",
       "rawCount": 226,
-      "count": 226,
+      "count": 0,
       "weekday": 6,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-12",
       "rawCount": 183,
-      "count": 0,
+      "count": 183,
       "weekday": 0,
-      "excluded": true
+      "excluded": false
     },
     {
       "date": "2026-07-13",
@@ -1941,9 +1941,9 @@
     {
       "date": "2026-07-15",
       "rawCount": 175,
-      "count": 0,
+      "count": 175,
       "weekday": 3,
-      "excluded": true
+      "excluded": false
     },
     {
       "date": "2026-07-16",
@@ -1969,23 +1969,23 @@
     {
       "date": "2026-07-19",
       "rawCount": 368,
-      "count": 368,
+      "count": 0,
       "weekday": 0,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-20",
       "rawCount": 252,
-      "count": 252,
+      "count": 0,
       "weekday": 1,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-21",
       "rawCount": 436,
-      "count": 436,
+      "count": 0,
       "weekday": 2,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-22",
@@ -2004,9 +2004,9 @@
     {
       "date": "2026-07-24",
       "rawCount": 231,
-      "count": 231,
+      "count": 0,
       "weekday": 5,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-07-25",
@@ -2207,9 +2207,9 @@
     {
       "date": "2026-08-22",
       "rawCount": 308,
-      "count": 308,
+      "count": 0,
       "weekday": 6,
-      "excluded": false
+      "excluded": true
     },
     {
       "date": "2026-08-23",
@@ -3081,8 +3081,8 @@
     },
     {
       "date": "2026-12-25",
-      "rawCount": 2,
-      "count": 2,
+      "rawCount": 3,
+      "count": 3,
       "weekday": 5,
       "excluded": false
     }
