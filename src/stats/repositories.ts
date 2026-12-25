@@ -65,6 +65,7 @@ export function computeRepositoryStats(
         description: item.description,
         stars: meta.stargazerCount,
         showStars: config.featured.show_stars,
+        ...(meta.logo ? { logo: meta.logo } : {}),
       });
     }
   }

@@ -64,6 +64,6 @@ export const LAYOUT = {
   dotGridSpacing: 22,
   dotGridRadius: 0.9,
   chipHeight: 32,
-  headingHeight: 64,
+  headingHeight: 84,
   breakpointMaxWidth: 600,
 } as const;

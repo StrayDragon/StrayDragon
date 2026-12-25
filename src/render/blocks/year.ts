@@ -27,7 +27,7 @@ function renderYearContributionsSvg(
   if (showLangs) extraH += 28;
   if (showRecent) extraH += 28;
 
-  const headingOffsetY = 60;
+  const headingOffsetY = 80;
   const baseH = (isWide ? 286 : 316) + headingOffsetY;
   const height = baseH + extraH;
 

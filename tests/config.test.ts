@@ -23,6 +23,8 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       { unit: "day", gt: 200, reason: "排除单日异常提交尖峰（> 200）" },
       { unit: "week", gt: 1000, reason: "排除单周异常提交尖峰（> 1000）" },
     ]);
+    expect(cfg.labels.year).toBe("近一年");
+    expect(cfg.sections.year).toBe(false);
     expect(cfg.featured.show_stars).toBe(false);
     expect(cfg.featured.items).toHaveLength(6);
     expect(cfg.more_projects.categories).toHaveLength(5);
@@ -87,13 +89,32 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
   });
 
   test("rejects auto.languages.show or auto.recent_repos.show when sections.year is false", () => {
-    const conflict = defaultYaml
-      .replace("  year: true", "  year: false")
-      .replace(
-        "  languages:\n    # 默认关闭，保持草稿页序；打开后作为“这一年”块内副信息\n    show: false",
-        "  languages:\n    show: true",
-      );
+    const conflict = defaultYaml.replace(
+      "  languages:\n    # 默认关闭，保持草稿页序；打开后作为“这一年”块内副信息\n    show: false",
+      "  languages:\n    show: true",
+    );
     expect(() => parseProfileYaml(conflict)).toThrow(ConfigValidationError);
+  });
+
+  test("validates optional featured.items[].logo as safe repo-relative path", () => {
+    const withLogo = defaultYaml.replace(
+      'repo: "xylitol"',
+      'repo: "xylitol"\n      logo: "assets/logo.svg"',
+    );
+    const parsed = parseProfileYaml(withLogo);
+    expect(parsed.featured.items[0]?.logo).toBe("assets/logo.svg");
+
+    const withUrlLogo = defaultYaml.replace(
+      'repo: "xylitol"',
+      'repo: "xylitol"\n      logo: "https://example.com/logo.svg"',
+    );
+    expect(() => parseProfileYaml(withUrlLogo)).toThrow(ConfigValidationError);
+
+    const withTraversalLogo = defaultYaml.replace(
+      'repo: "xylitol"',
+      'repo: "xylitol"\n      logo: "../secret.svg"',
+    );
+    expect(() => parseProfileYaml(withTraversalLogo)).toThrow(ConfigValidationError);
   });
 
   test("rejects invalid ignore date, reversed range, or non-positive threshold", () => {

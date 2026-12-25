@@ -25,12 +25,12 @@ links:
 labels:
   featured: "一些作品"
   more_projects: "更多项目"
-  year: "这一年"
+  year: "近一年"
 
 sections:
   featured: true
   more_projects: true
-  year: true
+  year: false
 
 featured:
   show_stars: false

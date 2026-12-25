@@ -12,6 +12,12 @@ export interface RawLanguageEdge {
   size: number;
 }
 
+export interface RawRepoLogo {
+  mediaType: "image/svg+xml" | "image/png" | "image/jpeg" | "image/webp";
+  data: string;
+  sourcePath: string;
+}
+
 export interface RawRepositoryData {
   name: string;
   nameWithOwner: string;
@@ -22,6 +28,7 @@ export interface RawRepositoryData {
   stargazerCount: number;
   pushedAt: string | null;
   languages?: RawLanguageEdge[];
+  logo?: RawRepoLogo;
 }
 
 export interface RawRepositoriesFile {
@@ -107,6 +114,7 @@ export interface NormalizedFeaturedItem {
   description: string;
   stars: number;
   showStars: boolean;
+  logo?: RawRepoLogo;
 }
 
 export interface NormalizedCategory {

@@ -44,6 +44,16 @@ const repoNameSchema = z.string().min(1, "仓库名不能为空").refine(isValid
   message: "项目字段仅接受仓库名本身，禁止包含 owner/ 前缀、路径分隔符或完整 URL",
 });
 
+const repoRelativePathSchema = z
+  .string()
+  .trim()
+  .min(1, "Logo 路径不能为空")
+  .refine(
+    (val) =>
+      !val.includes("://") && !val.startsWith("/") && !val.includes("..") && !val.includes("\\"),
+    { message: "Logo 路径仅支持仓库内相对路径（如 assets/logo.svg），禁止 URL 或上级目录跳转" },
+  );
+
 const isoDateSchema = z
   .string()
   .refine(isValidIsoDate, { message: "日期必须为合法的 YYYY-MM-DD 格式" });
@@ -139,6 +149,7 @@ export const profileConfigSchema = z
         z.strictObject({
           repo: repoNameSchema,
           description: z.string().trim().min(1, "主推项目简介不能为空"),
+          logo: repoRelativePathSchema.optional(),
         }),
       ),
     }),

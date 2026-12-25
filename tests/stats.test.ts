@@ -261,9 +261,13 @@ describe("Repository stats & AC-02 hiding public repos", () => {
     const cfg = loadProfileConfig("data/profile.yml");
     const rawRepos = makeFixtureRepositories();
 
-    // Hide "xylitol" from featured and enable languages + recent_repos
+    // Hide "xylitol" from featured and enable year + languages + recent_repos
     const modifiedCfg = {
       ...cfg,
+      sections: {
+        ...cfg.sections,
+        year: true,
+      },
       featured: {
         ...cfg.featured,
         items: cfg.featured.items.filter((i) => i.repo !== "xylitol"),

@@ -1,10 +1,25 @@
 import { renderArtOrPlaceholder } from "../../art/placeholder.ts";
 import { resolveArtSlot } from "../../art/slots.ts";
 import type { ProfileConfig } from "../../config/schema.ts";
+import { drawEditorialWave, drawSectionArtMotif } from "../art-motifs.ts";
 import type { FontRegistry } from "../fonts.ts";
 import { r2, SvgDocument } from "../svg.ts";
 import { drawText } from "../text.ts";
 import { LAYOUT, PALETTES, type Theme, type Viewport } from "../tokens.ts";
+
+const SECTION_SUBTITLES: Record<string, string> = {
+  featured: "some of my work",
+  more_projects: "more projects",
+  year: "recent year",
+};
+
+function formatTrackedTitle(title: string): string {
+  const trimmed = title.trim();
+  if (/^[\u4e00-\u9fff]{2,6}$/.test(trimmed)) {
+    return trimmed.split("").join(" ");
+  }
+  return trimmed;
+}
 
 export interface GeneratedSvgAsset {
   /** Path relative to repo root, e.g. assets/generated/header/main/light.svg */
@@ -29,19 +44,13 @@ export function drawSectionHeading(
   offsetY = 0,
 ): void {
   const palette = PALETTES[theme];
-  const width = viewport === "wide" ? LAYOUT.wideWidth : LAYOUT.narrowWidth;
-  const padX = viewport === "wide" ? LAYOUT.padXWide : LAYOUT.padXNarrow;
+  const isWide = viewport === "wide";
+  const width = isWide ? LAYOUT.wideWidth : LAYOUT.narrowWidth;
+  const padX = isWide ? LAYOUT.padXWide : LAYOUT.padXNarrow;
 
-  doc.addStyle(
-    "@keyframes sDot{0%,100%{opacity:.55}50%{opacity:1}}.s-dot{animation:sDot 3.4s ease-in-out infinite}",
-  );
-
-  // Optional divider art slot across top
+  // Optional custom divider art slot override
   if (ctx.config.art.divider.enabled) {
     const resolved = resolveArtSlot(ctx.artRootDir, "divider", theme, viewport);
-    if (resolved.kind === "placeholder") {
-      ctx.warnings.add(resolved.warning);
-    }
     if (resolved.kind === "art") {
       renderArtOrPlaceholder(doc, ctx.fonts, resolved, {
         x: padX,
@@ -49,31 +58,48 @@ export function drawSectionHeading(
         width: width - padX * 2,
         height: 14,
       });
-    } else {
-      doc.add(
-        `<line x1="${r2(padX)}" y1="${r2(offsetY + 14)}" x2="${r2(width - padX)}" y2="${r2(offsetY + 14)}" stroke="${palette.lineDivider}" stroke-width="1"/>`,
-      );
     }
-  } else {
-    doc.add(
-      `<line x1="${r2(padX)}" y1="${r2(offsetY + 14)}" x2="${r2(width - padX)}" y2="${r2(offsetY + 14)}" stroke="${palette.lineDivider}" stroke-width="1"/>`,
-    );
   }
 
-  // Pulsing accent dot + section title
-  const dotY = offsetY + 44;
-  doc.add(
-    `<circle class="s-dot" cx="${r2(padX + 5)}" cy="${r2(dotY)}" r="4.5" fill="${palette.accentGraphic}"/>`,
-  );
-  drawText(doc, ctx.fonts, {
-    text: title,
+  // Editorial tracked Chinese title + delicate italic English subtitle
+  const baselineY = offsetY + 62;
+  const waveY = offsetY + 57;
+  const displayTitle = formatTrackedTitle(title);
+  const titleW = drawText(doc, ctx.fonts, {
+    text: displayTitle,
     role: "body",
-    fontSize: viewport === "wide" ? 20 : 18,
-    x: padX + 18,
-    y: dotY + 6,
+    fontSize: isWide ? 22 : 18,
+    x: padX,
+    y: baselineY,
     fill: palette.inkPrimary,
     contextLabel: `labels.${sectionKey}`,
   });
+
+  const subtitle = SECTION_SUBTITLES[sectionKey];
+  let subtitleEndX = padX + titleW;
+  if (subtitle) {
+    const subX = padX + titleW + (isWide ? 16 : 10);
+    const subW = drawText(doc, ctx.fonts, {
+      text: subtitle,
+      role: "display",
+      fontSize: isWide ? 14 : 12,
+      x: subX,
+      y: baselineY,
+      fill: palette.inkMuted,
+      contextLabel: `labels.${sectionKey}.subtitle`,
+    });
+    subtitleEndX = subX + subW;
+  }
+
+  // Flowing blue sine wave + right-side nature/animal/tech origami vignette
+  const waveStartX = subtitleEndX + (isWide ? 24 : 14);
+  const waveEndX = width - padX;
+  if (waveEndX - waveStartX > 28) {
+    drawEditorialWave(doc, theme, waveStartX, waveEndX, waveY);
+  }
+  if (waveEndX - waveStartX >= 118) {
+    drawSectionArtMotif(doc, sectionKey, theme, waveEndX, waveY);
+  }
 }
 
 export function renderSectionHeading(

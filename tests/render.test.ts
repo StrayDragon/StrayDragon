@@ -86,17 +86,18 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(headerLight?.content).toContain("@keyframes hDraw");
     expect(headerLight?.content).toContain("prefers-reduced-motion:reduce");
 
-    // Merged year heading + chart SVG: contains both heading dot & chart animations, no separate year/heading
-    expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/year/heading/"))).toBe(
-      false,
+    // Editorial art dividers + header constellation with CSS animations
+    expect(headerLight?.content).toContain("art-float");
+    const featuredHeading = run1.assets.find(
+      (a) => a.relPath === "assets/generated/featured/heading/light.svg",
     );
-    const yearChart = run1.assets.find(
-      (a) => a.relPath === "assets/generated/year/contributions/dark.svg",
-    );
-    expect(yearChart?.content).toContain("@keyframes sDot");
-    expect(yearChart?.content).toContain("@keyframes cDraw");
-    expect(yearChart?.content).toContain("c-halo");
-    expect(yearChart?.content).toContain("prefers-reduced-motion:reduce");
+    expect(featuredHeading?.content).toContain("@keyframes artWaveDraw");
+    expect(featuredHeading?.content).toContain("art-wave");
+    expect(featuredHeading?.content).toContain("art-float");
+    expect(featuredHeading?.content).toContain("prefers-reduced-motion:reduce");
+
+    // Default config disables sections.year (GitHub native graph suffices)
+    expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/year/"))).toBe(false);
 
     // Default config hides blog pills and sidebar-duplicate header fields
     expect(
@@ -253,6 +254,10 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     const baseCfg = loadProfileConfig("data/profile.yml");
     const cfg = {
       ...baseCfg,
+      sections: {
+        ...baseCfg.sections,
+        year: true,
+      },
       ignore: {
         ...baseCfg.ignore,
         show_note: true,
@@ -285,8 +290,75 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     });
 
     expect(readme).toContain("已排除部分统计");
+    expect(readme).toContain("近一年");
     expect(readme).not.toContain("2026-07-12");
     expect(readme).not.toContain("排除该异常高峰周");
+
+    // Merged "近一年" heading + wave + chart SVG when sections.year is enabled
+    expect(
+      rendered.assets.some((a) => a.relPath.startsWith("assets/generated/year/heading/")),
+    ).toBe(false);
+    const yearChart = rendered.assets.find(
+      (a) => a.relPath === "assets/generated/year/contributions/dark.svg",
+    );
+    expect(yearChart?.content).toContain("@keyframes artWaveDraw");
+    expect(yearChart?.content).toContain("@keyframes cDraw");
+    expect(yearChart?.content).toContain("c-halo");
+  });
+
+  test("featured cards normalize dynamic SVG/PNG project logos and monogram fallbacks to 38x38", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    const profile = makeFixtureProfile();
+    const rawContribs = makeBaselineContributionsFixture();
+    const rawRepos = makeFixtureRepositories();
+    const xylitolMeta = rawRepos.repositories.xylitol;
+    const llmanMeta = rawRepos.repositories.llman;
+    if (!xylitolMeta || !llmanMeta) throw new Error("missing fixture repos");
+    rawRepos.repositories.xylitol = {
+      ...xylitolMeta,
+      logo: {
+        mediaType: "image/svg+xml",
+        data: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#3f6fe0"/></svg>',
+        sourcePath: "assets/logo.svg",
+      },
+    };
+    rawRepos.repositories.llman = {
+      ...llmanMeta,
+      logo: {
+        mediaType: "image/png",
+        data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        sourcePath: "assets/logo.png",
+      },
+    };
+
+    const contributionStats = computeContributionStats(rawContribs, cfg.ignore);
+    const repoStats = computeRepositoryStats(rawRepos, cfg, "StrayDragon");
+    const rendered = renderAllBlocks({
+      config: cfg,
+      profile,
+      contributionStats,
+      repoStats,
+      fonts,
+      artRootDir: "assets/art",
+    });
+
+    const xylitolSvg = rendered.assets.find(
+      (a) => a.relPath === "assets/generated/featured/item-xylitol/light.svg",
+    )?.content;
+    const llmanSvg = rendered.assets.find(
+      (a) => a.relPath === "assets/generated/featured/item-llman/dark.svg",
+    )?.content;
+    const scalimSvg = rendered.assets.find(
+      (a) => a.relPath === "assets/generated/featured/item-scalim/light.svg",
+    )?.content;
+
+    // Standardized 38x38 container + 26x26 inner SVG / base64 PNG / geometric monogram
+    expect(xylitolSvg).toContain('width="38" height="38" rx="10"');
+    expect(xylitolSvg).toContain('width="26" height="26" viewBox="0 0 24 24"');
+    expect(llmanSvg).toContain('width="38" height="38" rx="10"');
+    expect(llmanSvg).toContain('href="data:image/png;base64,');
+    expect(scalimSvg).toContain('width="38" height="38" rx="10"');
+    expect(scalimSvg).not.toContain("<text");
   });
 
   test("AC-18: missing glyph (.notdef) fails fast with character & codepoint diagnostics", () => {

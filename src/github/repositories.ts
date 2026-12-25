@@ -3,6 +3,7 @@ import type { ProfileConfig } from "../config/schema.ts";
 import type { RawRepositoriesFile, RawRepositoryData } from "../stats/types.ts";
 import { type GraphqlFn, type RetryOptions, withRetry } from "./client.ts";
 import { GitHubFetchError } from "./context.ts";
+import { fetchRepoLogo } from "./logos.ts";
 
 interface GraphqlRepoNode {
   name: string;
@@ -13,6 +14,7 @@ interface GraphqlRepoNode {
   isArchived: boolean;
   stargazerCount: number;
   pushedAt: string | null;
+  defaultBranchRef?: { name: string } | null;
   languages?: {
     edges: Array<{
       size: number;
@@ -48,7 +50,8 @@ function buildBatchRepoQuery(repos: string[], includeLanguages: boolean): string
       visibility
       isArchived
       stargazerCount
-      pushedAt${langBlock}
+      pushedAt
+      defaultBranchRef { name }${langBlock}
     }`,
     )
     .join("\n");
@@ -67,6 +70,7 @@ export async function fetchTrackedRepositories(
   const trackedRepos = getAllTrackedRepos(config);
   const includeLanguages = config.sections.year && config.auto.languages.show;
   const repositories: Record<string, RawRepositoryData> = {};
+  const defaultBranches = new Map<string, string>();
 
   for (let i = 0; i < trackedRepos.length; i += CHUNK_SIZE) {
     const chunk = trackedRepos.slice(i, i + CHUNK_SIZE);
@@ -108,6 +112,10 @@ export async function fetchTrackedRepositories(
             }))
         : undefined;
 
+      if (node.defaultBranchRef?.name) {
+        defaultBranches.set(expectedRepo, node.defaultBranchRef.name);
+      }
+
       repositories[expectedRepo] = {
         name: node.name,
         nameWithOwner: node.nameWithOwner,
@@ -120,6 +128,21 @@ export async function fetchTrackedRepositories(
         ...(languages !== undefined ? { languages } : {}),
       };
     });
+  }
+
+  // Dynamically fetch project logos for featured items when defaultBranchRef is available
+  if (config.sections.featured && config.featured.items.length > 0) {
+    await Promise.all(
+      config.featured.items.map(async (item) => {
+        const repoData = repositories[item.repo];
+        const branch = defaultBranches.get(item.repo);
+        if (!repoData || !branch) return;
+        const logo = await fetchRepoLogo(owner, repoData.name, branch, item.logo);
+        if (logo) {
+          repoData.logo = logo;
+        }
+      }),
+    );
   }
 
   return { owner, repositories };

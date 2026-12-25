@@ -1,6 +1,7 @@
 import { renderArtOrPlaceholder } from "../../art/placeholder.ts";
 import { resolveArtSlot } from "../../art/slots.ts";
 import type { RawProfileData } from "../../stats/types.ts";
+import { drawHeaderConstellation } from "../art-motifs.ts";
 import { r2, SvgDocument } from "../svg.ts";
 import { drawText, wrapText } from "../text.ts";
 import { LAYOUT, PALETTES, type Theme, type Viewport } from "../tokens.ts";
@@ -16,7 +17,7 @@ function renderHeaderMainSvg(
   const isWide = viewport === "wide";
   const width = isWide ? LAYOUT.wideWidth : LAYOUT.narrowWidth;
   const padX = isWide ? LAYOUT.padXWide : LAYOUT.padXNarrow;
-  const maxTextW = width - padX * 2;
+  const maxTextW = isWide ? width - padX * 2 - 165 : width - padX * 2;
 
   const titleSize = isWide ? 56 : 40;
   const identitySize = isWide ? 15 : 14;
@@ -191,6 +192,11 @@ function renderHeaderMainSvg(
         contextLabel: "profile.bio",
       });
     });
+  }
+
+  // Subtle right-side origami bird + botanical constellation on wide header
+  if (isWide) {
+    drawHeaderConstellation(doc, theme, width, padX);
   }
 
   // Motto
