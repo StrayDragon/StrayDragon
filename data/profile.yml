@@ -1,16 +1,20 @@
 version: 1
 
 # ---------- 定制内容 ----------
-# 页头大字取仓库所有者登录名；显示名、地点、bio、博客 URL 取公开 Profile。
+# 页头大字取仓库所有者登录名；与 GitHub 左侧栏重复的显示名、地点、bio、博客链接默认关闭。
 # 项目只写仓库名；所有者由 Actions 上下文补齐；显示名取仓库名。
 header:
   tagline_zh: "后端 / AI Agent 工程师 —— Python、Rust 与 LLM 工具"
   tagline_en: "A backend / AI Agent engineer — Python, Rust, and LLM tooling"
   motto: "Stay hungry, stay foolish"
+  show_name: false
+  show_location: false
+  show_bio: false
 
 links:
   blog:
     label: "博客"
+    show: false
   email:
     label: "邮箱"
     address: "straydragonl@foxmail.com"
@@ -102,12 +106,15 @@ auto:
 ignore:
   enabled: true
   dates: []
-  ranges:
-    - from: "2026-07-12"
-      to: "2026-07-18"
-      reason: "排除该异常高峰周"
+  ranges: []
   repositories: []
-  thresholds: []
+  thresholds:
+    - unit: day
+      gt: 200
+      reason: "排除单日异常提交尖峰（> 200）"
+    - unit: week
+      gt: 1000
+      reason: "排除单周异常提交尖峰（> 1000）"
   show_note: false
 
 # ---------- 艺术插槽 ----------

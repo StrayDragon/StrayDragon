@@ -14,6 +14,15 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
   test("default data/profile.yml passes strict validation with exactly 32 public projects & 5 categories", () => {
     const cfg = loadProfileConfig("data/profile.yml");
     expect(cfg.version).toBe(1);
+    expect(cfg.header.show_name).toBe(false);
+    expect(cfg.header.show_location).toBe(false);
+    expect(cfg.header.show_bio).toBe(false);
+    expect(cfg.links.blog.show).toBe(false);
+    expect(cfg.ignore.enabled).toBe(true);
+    expect(cfg.ignore.thresholds).toEqual([
+      { unit: "day", gt: 200, reason: "排除单日异常提交尖峰（> 200）" },
+      { unit: "week", gt: 1000, reason: "排除单周异常提交尖峰（> 1000）" },
+    ]);
     expect(cfg.featured.items).toHaveLength(6);
     expect(cfg.more_projects.categories).toHaveLength(5);
 
@@ -79,18 +88,21 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
   test("rejects auto.languages.show or auto.recent_repos.show when sections.year is false", () => {
     const conflict = defaultYaml
       .replace("  year: true", "  year: false")
-      .replace("    show: false", "    show: true");
+      .replace(
+        "  languages:\n    # 默认关闭，保持草稿页序；打开后作为“这一年”块内副信息\n    show: false",
+        "  languages:\n    show: true",
+      );
     expect(() => parseProfileYaml(conflict)).toThrow(ConfigValidationError);
   });
 
   test("rejects invalid ignore date, reversed range, or non-positive threshold", () => {
-    const badRange = defaultYaml.replace('to: "2026-07-18"', 'to: "2026-07-10"');
+    const badRange = defaultYaml.replace(
+      "  ranges: []",
+      '  ranges:\n    - from: "2026-07-18"\n      to: "2026-07-10"',
+    );
     expect(() => parseProfileYaml(badRange)).toThrow(ConfigValidationError);
 
-    const badThreshold = defaultYaml.replace(
-      "  thresholds: []",
-      "  thresholds:\n    - unit: day\n      gt: 0",
-    );
+    const badThreshold = defaultYaml.replace("gt: 200", "gt: 0");
     expect(() => parseProfileYaml(badThreshold)).toThrow(ConfigValidationError);
   });
 
@@ -137,6 +149,10 @@ describe("Config validation (AC-01, AC-07, AC-13, AC-21)", () => {
       "  signature: { enabled: false }",
     ].join("\n");
     const parsed = parseProfileYaml(minimal);
+    expect(parsed.header.show_name).toBe(false);
+    expect(parsed.header.show_location).toBe(false);
+    expect(parsed.header.show_bio).toBe(false);
+    expect(parsed.links.blog.show).toBe(false);
     expect(parsed.ignore.enabled).toBe(false);
     expect(parsed.auto.languages.show).toBe(false);
     expect(parsed.auto.recent_repos.show).toBe(false);

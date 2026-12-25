@@ -3,7 +3,7 @@ import { drawContributionChart } from "../chart.ts";
 import { SvgDocument } from "../svg.ts";
 import { drawText, wrapText } from "../text.ts";
 import { LAYOUT, PALETTES, type Theme, type Viewport } from "../tokens.ts";
-import { type GeneratedSvgAsset, type RenderContext, renderSectionHeading } from "./shared.ts";
+import { drawSectionHeading, type GeneratedSvgAsset, type RenderContext } from "./shared.ts";
 
 function renderYearContributionsSvg(
   ctx: RenderContext,
@@ -27,14 +27,18 @@ function renderYearContributionsSvg(
   if (showLangs) extraH += 28;
   if (showRecent) extraH += 28;
 
-  const baseH = isWide ? 286 : 316;
+  const headingOffsetY = 60;
+  const baseH = (isWide ? 286 : 316) + headingOffsetY;
   const height = baseH + extraH;
 
   const doc = new SvgDocument(width, height);
   doc.addDotCanvas(palette);
 
+  // Merged section heading ("• 这一年") inside the same dot-grid canvas
+  drawSectionHeading(doc, ctx, ctx.config.labels.year, "year", theme, viewport, 0);
+
   // Header metrics row directly on editorial dot-grid paper
-  const headerY = 28;
+  const headerY = headingOffsetY + 28;
   const totalText = `共 ${stats.total.toLocaleString("en-US")} 次贡献`;
   drawText(doc, ctx.fonts, {
     text: totalText,
@@ -162,10 +166,6 @@ export function renderYearBlock(
   for (const theme of ["light", "dark"] as Theme[]) {
     for (const viewport of ["wide", "narrow"] as Viewport[]) {
       const suffix = viewport === "wide" ? `${theme}.svg` : `narrow-${theme}.svg`;
-      assets.push({
-        relPath: `assets/generated/year/heading/${suffix}`,
-        content: renderSectionHeading(ctx, ctx.config.labels.year, "year", theme, viewport),
-      });
       assets.push({
         relPath: `assets/generated/year/contributions/${suffix}`,
         content: renderYearContributionsSvg(ctx, stats, repoStats, theme, viewport),

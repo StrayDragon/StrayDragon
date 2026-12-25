@@ -25,9 +25,10 @@ function renderHeaderMainSvg(
   const bioSize = isWide ? 14 : 13;
   const mottoSize = isWide ? 14 : 13;
 
-  const identityParts = [profile.name, profile.location].filter((v): v is string =>
-    Boolean(v && v.trim().length > 0),
-  );
+  const identityParts = [
+    ctx.config.header.show_name ? profile.name : undefined,
+    ctx.config.header.show_location ? profile.location : undefined,
+  ].filter((v): v is string => Boolean(v && v.trim().length > 0));
   const identityLine = identityParts.length > 0 ? identityParts.join(" · ") : null;
 
   const zhLines = wrapText(
@@ -46,9 +47,10 @@ function renderHeaderMainSvg(
     maxTextW,
     "header.tagline_en",
   );
-  const bioLines = profile.bio
-    ? wrapText(ctx.fonts, profile.bio, "body", bioSize, maxTextW, "profile.bio")
-    : [];
+  const bioLines =
+    ctx.config.header.show_bio && profile.bio
+      ? wrapText(ctx.fonts, profile.bio, "body", bioSize, maxTextW, "profile.bio")
+      : [];
   const mottoLines = wrapText(
     ctx.fonts,
     ctx.config.header.motto,
@@ -224,17 +226,19 @@ export function renderHeaderBlock(
       content: renderHeaderMainSvg(ctx, profile, theme, "narrow"),
     });
 
-    // Clickable blog link pill (no narrow variant, scales proportionally)
-    assets.push({
-      relPath: `assets/generated/header/blog-link/${theme}.svg`,
-      content: renderPillLink(
-        ctx,
-        `${ctx.config.links.blog.label} →`,
-        theme,
-        "links.blog.label",
-        true,
-      ),
-    });
+    // Optional clickable blog link pill (disabled by default to avoid duplicating GitHub sidebar)
+    if (ctx.config.links.blog.show) {
+      assets.push({
+        relPath: `assets/generated/header/blog-link/${theme}.svg`,
+        content: renderPillLink(
+          ctx,
+          `${ctx.config.links.blog.label} →`,
+          theme,
+          "links.blog.label",
+          true,
+        ),
+      });
+    }
   }
 
   return assets;

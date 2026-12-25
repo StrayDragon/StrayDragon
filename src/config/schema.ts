@@ -105,10 +105,14 @@ export const profileConfigSchema = z
       tagline_zh: z.string().trim().min(1, "中文介绍不能为空"),
       tagline_en: z.string().trim().min(1, "英文介绍不能为空"),
       motto: z.string().trim().min(1, "座右铭不能为空"),
+      show_name: z.boolean().optional().default(false),
+      show_location: z.boolean().optional().default(false),
+      show_bio: z.boolean().optional().default(false),
     }),
     links: z.strictObject({
       blog: z.strictObject({
         label: z.string().trim().min(1, "博客链接标签不能为空"),
+        show: z.boolean().optional().default(false),
       }),
       email: z.strictObject({
         label: z.string().trim().min(1, "邮箱链接标签不能为空"),

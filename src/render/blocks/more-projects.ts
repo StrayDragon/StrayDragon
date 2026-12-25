@@ -14,7 +14,7 @@ function renderCategoryTitleSvg(ctx: RenderContext, title: string, theme: Theme)
   const fontSize = 14;
   const textW = ctx.fonts.measureWidth(title, "body", fontSize, `more_projects.category[${title}]`);
   const padX = 12;
-  const width = Math.max(80, Math.ceil(textW + padX * 2));
+  const width = Math.max(52, Math.ceil(textW + padX * 2));
   const height = LAYOUT.chipHeight;
 
   const doc = new SvgDocument(width, height);
@@ -23,9 +23,10 @@ function renderCategoryTitleSvg(ctx: RenderContext, title: string, theme: Theme)
     text: title,
     role: "body",
     fontSize,
-    x: padX,
+    x: width / 2,
     y: height / 2 + 5,
     fill: palette.inkMuted,
+    align: "center",
     contextLabel: `more_projects.category[${title}]`,
   });
 

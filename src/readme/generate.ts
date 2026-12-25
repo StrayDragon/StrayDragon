@@ -87,11 +87,16 @@ function renderPairedUnit(
 
 function buildHeaderAlt(config: ProfileConfig, profile: RawProfileData): string {
   const parts: string[] = [profile.login];
-  const identity = [profile.name, profile.location].filter(Boolean).join(" · ");
+  const identity = [
+    config.header.show_name ? profile.name : undefined,
+    config.header.show_location ? profile.location : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   if (identity) parts.push(identity);
   parts.push(config.header.tagline_zh);
   parts.push(config.header.tagline_en);
-  if (profile.bio) parts.push(profile.bio);
+  if (config.header.show_bio && profile.bio) parts.push(profile.bio);
   parts.push(config.header.motto);
   return parts.join(" — ");
 }
@@ -139,10 +144,12 @@ export function generateReadme(params: GenerateReadmeParams): string {
   }
   blocks.push(`<p>${headerRows.join("<br>\n")}</p>`);
 
-  const blogAlt = `${config.links.blog.label}（${profile.blog}）`;
-  blocks.push(
-    `<p>${renderPairedUnit(owner, repo, imageSha, "assets/generated/header/blog-link", blogAlt, profile.blog)}</p>`,
-  );
+  if (config.links.blog.show) {
+    const blogAlt = `${config.links.blog.label}（${profile.blog}）`;
+    blocks.push(
+      `<p>${renderPairedUnit(owner, repo, imageSha, "assets/generated/header/blog-link", blogAlt, profile.blog)}</p>`,
+    );
+  }
 
   // 2. Featured (heading + clickable items stitched seamlessly in a single <p>)
   if (config.sections.featured) {
@@ -201,33 +208,30 @@ export function generateReadme(params: GenerateReadmeParams): string {
     }
   }
 
-  // 4. Year (heading + chart stitched seamlessly)
+  // 4. Year (merged heading + chart in a single responsive SVG)
   if (config.sections.year && contributionStats) {
     const yearAlt = buildYearAlt(config, contributionStats);
-    const yearRows = [
-      renderResponsiveUnit(
+    blocks.push(
+      `<p>${renderResponsiveUnit(owner, repo, imageSha, "assets/generated/year/contributions", yearAlt)}</p>`,
+    );
+  }
+
+  // 5. Footer (clickable links + optional visual + optional signature; blog is optional & off by default)
+  const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
+  const footerLinks: string[] = [];
+  if (config.links.blog.show) {
+    footerLinks.push(
+      renderPairedUnit(
         owner,
         repo,
         imageSha,
-        "assets/generated/year/heading",
-        config.labels.year,
+        "assets/generated/footer/link-blog",
+        `${config.links.blog.label}（${profile.blog}）`,
+        profile.blog,
       ),
-      renderResponsiveUnit(owner, repo, imageSha, "assets/generated/year/contributions", yearAlt),
-    ];
-    blocks.push(`<p>${yearRows.join("<br>\n")}</p>`);
+    );
   }
-
-  // 5. Footer (mandatory 3 links + optional visual + optional signature)
-  const awesomeUrl = `https://github.com/${owner}/${config.links.awesome_stars.repo}`;
-  const footerLinks = [
-    renderPairedUnit(
-      owner,
-      repo,
-      imageSha,
-      "assets/generated/footer/link-blog",
-      `${config.links.blog.label}（${profile.blog}）`,
-      profile.blog,
-    ),
+  footerLinks.push(
     renderPairedUnit(
       owner,
       repo,
@@ -244,7 +248,7 @@ export function generateReadme(params: GenerateReadmeParams): string {
       `${config.links.awesome_stars.label}（${awesomeUrl}）`,
       awesomeUrl,
     ),
-  ];
+  );
   blocks.push(`<p>${footerLinks.join("&nbsp;&nbsp;")}</p>`);
 
   if (artState.footerVisualEnabled) {

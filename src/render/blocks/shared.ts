@@ -19,20 +19,19 @@ export interface RenderContext {
   warnings: Set<string>;
 }
 
-export function renderSectionHeading(
+export function drawSectionHeading(
+  doc: SvgDocument,
   ctx: RenderContext,
   title: string,
   sectionKey: string,
   theme: Theme,
   viewport: Viewport,
-): string {
+  offsetY = 0,
+): void {
   const palette = PALETTES[theme];
   const width = viewport === "wide" ? LAYOUT.wideWidth : LAYOUT.narrowWidth;
-  const height = LAYOUT.headingHeight;
   const padX = viewport === "wide" ? LAYOUT.padXWide : LAYOUT.padXNarrow;
 
-  const doc = new SvgDocument(width, height);
-  doc.addDotCanvas(palette);
   doc.addStyle(
     "@keyframes sDot{0%,100%{opacity:.55}50%{opacity:1}}.s-dot{animation:sDot 3.4s ease-in-out infinite}",
   );
@@ -46,23 +45,23 @@ export function renderSectionHeading(
     if (resolved.kind === "art") {
       renderArtOrPlaceholder(doc, ctx.fonts, resolved, {
         x: padX,
-        y: 6,
+        y: offsetY + 6,
         width: width - padX * 2,
         height: 14,
       });
     } else {
       doc.add(
-        `<line x1="${r2(padX)}" y1="14" x2="${r2(width - padX)}" y2="14" stroke="${palette.lineDivider}" stroke-width="1"/>`,
+        `<line x1="${r2(padX)}" y1="${r2(offsetY + 14)}" x2="${r2(width - padX)}" y2="${r2(offsetY + 14)}" stroke="${palette.lineDivider}" stroke-width="1"/>`,
       );
     }
   } else {
     doc.add(
-      `<line x1="${r2(padX)}" y1="14" x2="${r2(width - padX)}" y2="14" stroke="${palette.lineDivider}" stroke-width="1"/>`,
+      `<line x1="${r2(padX)}" y1="${r2(offsetY + 14)}" x2="${r2(width - padX)}" y2="${r2(offsetY + 14)}" stroke="${palette.lineDivider}" stroke-width="1"/>`,
     );
   }
 
   // Pulsing accent dot + section title
-  const dotY = 44;
+  const dotY = offsetY + 44;
   doc.add(
     `<circle class="s-dot" cx="${r2(padX + 5)}" cy="${r2(dotY)}" r="4.5" fill="${palette.accentGraphic}"/>`,
   );
@@ -75,6 +74,22 @@ export function renderSectionHeading(
     fill: palette.inkPrimary,
     contextLabel: `labels.${sectionKey}`,
   });
+}
+
+export function renderSectionHeading(
+  ctx: RenderContext,
+  title: string,
+  sectionKey: string,
+  theme: Theme,
+  viewport: Viewport,
+): string {
+  const palette = PALETTES[theme];
+  const width = viewport === "wide" ? LAYOUT.wideWidth : LAYOUT.narrowWidth;
+  const height = LAYOUT.headingHeight;
+
+  const doc = new SvgDocument(width, height);
+  doc.addDotCanvas(palette);
+  drawSectionHeading(doc, ctx, title, sectionKey, theme, viewport, 0);
 
   return doc.toString();
 }

@@ -86,12 +86,35 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(headerLight?.content).toContain("@keyframes hDraw");
     expect(headerLight?.content).toContain("prefers-reduced-motion:reduce");
 
-    // Chart draw-in & pulsing peak halo animations
+    // Merged year heading + chart SVG: contains both heading dot & chart animations, no separate year/heading
+    expect(run1.assets.some((a) => a.relPath.startsWith("assets/generated/year/heading/"))).toBe(
+      false,
+    );
     const yearChart = run1.assets.find(
       (a) => a.relPath === "assets/generated/year/contributions/dark.svg",
     );
+    expect(yearChart?.content).toContain("@keyframes sDot");
     expect(yearChart?.content).toContain("@keyframes cDraw");
     expect(yearChart?.content).toContain("c-halo");
+    expect(yearChart?.content).toContain("prefers-reduced-motion:reduce");
+
+    // Default config hides blog pills and sidebar-duplicate header fields
+    expect(
+      run1.assets.some((a) => a.relPath.startsWith("assets/generated/header/blog-link/")),
+    ).toBe(false);
+    expect(
+      run1.assets.some((a) => a.relPath.startsWith("assets/generated/footer/link-blog/")),
+    ).toBe(false);
+
+    // Short Chinese category title ("其他") is compact and horizontally centered
+    const otherCatSvg = run1.assets.find(
+      (a) => a.relPath === "assets/generated/more-projects/cat-其他/light.svg",
+    );
+    expect(otherCatSvg?.content).toBeDefined();
+    const otherWidthMatch = otherCatSvg?.content.match(/width="(\d+)"/);
+    const otherWidth = Number(otherWidthMatch?.[1] ?? 0);
+    expect(otherWidth).toBeGreaterThanOrEqual(52);
+    expect(otherWidth).toBeLessThanOrEqual(64);
 
     // Validate README structure (AC-05, AC-06, AC-07, AC-14, AC-16, AC-20)
     const testSha = "0123456789abcdef0123456789abcdef01234567";
@@ -139,6 +162,12 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     expect(readme).not.toContain("assets/generated/header-scene/");
     expect(readme).not.toContain("assets/generated/footer/visual/");
     expect(readme).not.toContain("assets/generated/footer/signature/");
+    expect(readme).not.toContain("assets/generated/year/heading/");
+    expect(readme).not.toContain("assets/generated/header/blog-link/");
+    expect(readme).not.toContain("assets/generated/footer/link-blog/");
+    expect(readme).not.toContain(profile.name ?? "");
+    expect(readme).not.toContain(profile.location ?? "");
+    expect(readme).not.toContain(profile.bio ?? "");
 
     // AC-14: show_note is false by default -> no exclusion wording in README alt
     expect(readme).not.toContain("已排除部分统计");
@@ -148,6 +177,64 @@ describe("Vector rendering, determinism, size budgets, README & workflow (AC-04~
     for (const priv of UNPUBLISHED_COMMENTED_REPOS) {
       expect(readme).not.toContain(priv);
     }
+  });
+
+  test("optional header profile fields and blog links can be explicitly enabled via config", () => {
+    const baseCfg = loadProfileConfig("data/profile.yml");
+    const cfg = {
+      ...baseCfg,
+      header: {
+        ...baseCfg.header,
+        show_name: true,
+        show_location: true,
+        show_bio: true,
+      },
+      links: {
+        ...baseCfg.links,
+        blog: {
+          ...baseCfg.links.blog,
+          show: true,
+        },
+      },
+    };
+    const profile = makeFixtureProfile();
+    const contributionStats = computeContributionStats(
+      makeBaselineContributionsFixture(),
+      cfg.ignore,
+    );
+    const repoStats = computeRepositoryStats(makeFixtureRepositories(), cfg, "StrayDragon");
+
+    const rendered = renderAllBlocks({
+      config: cfg,
+      profile,
+      contributionStats,
+      repoStats,
+      fonts,
+      artRootDir: "assets/art",
+    });
+    const testSha = "0123456789abcdef0123456789abcdef01234567";
+    const readme = generateReadme({
+      owner: "StrayDragon",
+      repo: "StrayDragon",
+      imageSha: testSha,
+      config: cfg,
+      profile,
+      contributionStats,
+      repoStats,
+      artState: rendered.artState,
+    });
+
+    validateReadmeOutput(readme, rendered.assets, "StrayDragon", "StrayDragon", testSha);
+    expect(
+      rendered.assets.some((a) => a.relPath === "assets/generated/header/blog-link/light.svg"),
+    ).toBe(true);
+    expect(
+      rendered.assets.some((a) => a.relPath === "assets/generated/footer/link-blog/light.svg"),
+    ).toBe(true);
+    expect(readme).toContain("assets/generated/header/blog-link/");
+    expect(readme).toContain("assets/generated/footer/link-blog/");
+    expect(readme).toContain("L8ng · Beijing, China");
+    expect(readme).toContain("Building practical AI Agent");
   });
 
   test("AC-14: ignore.show_note = true emits ONLY generic note without dates/reasons/counts", () => {

@@ -19,12 +19,14 @@ export function renderFooterBlock(ctx: RenderContext): FooterRenderResult {
   const themes: Theme[] = ["light", "dark"];
   const viewports: Viewport[] = ["wide", "narrow"];
 
-  // 1. Mandatory 3 clickable footer links (paired light/dark, no narrow variants)
+  // 1. Clickable footer links (paired light/dark, no narrow variants; blog is optional & off by default)
   for (const theme of themes) {
-    assets.push({
-      relPath: `assets/generated/footer/link-blog/${theme}.svg`,
-      content: renderPillLink(ctx, ctx.config.links.blog.label, theme, "links.blog.label", true),
-    });
+    if (ctx.config.links.blog.show) {
+      assets.push({
+        relPath: `assets/generated/footer/link-blog/${theme}.svg`,
+        content: renderPillLink(ctx, ctx.config.links.blog.label, theme, "links.blog.label", true),
+      });
+    }
     assets.push({
       relPath: `assets/generated/footer/link-email/${theme}.svg`,
       content: renderPillLink(ctx, ctx.config.links.email.label, theme, "links.email.label", true),

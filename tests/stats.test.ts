@@ -26,7 +26,7 @@ describe("Contribution ignore engine (AC-10, AC-11, AC-12)", () => {
     expect(stats.yMax).toBeGreaterThanOrEqual(1_613);
   });
 
-  test("AC-11: default YAML rule (2026-07-12..2026-07-18) yields 18,378, new peak week, and lower yMax", () => {
+  test("AC-11: default YAML thresholds (day > 200, week > 1000) filter baseline anomaly week to 18,378 with lower yMax", () => {
     const cfg = loadProfileConfig("data/profile.yml");
     const raw = makeBaselineContributionsFixture();
     const rawBefore = JSON.stringify(raw);
@@ -116,6 +116,55 @@ describe("Contribution ignore engine (AC-10, AC-11, AC-12)", () => {
     // Peak week MUST be from complete weeks only => week 1 (60), NOT incomplete week 3 (150)
     expect(stats.peakWeek?.startDate).toBe("2026-12-06");
     expect(stats.peakWeek?.total).toBe(60);
+  });
+
+  test("AC-11: default YAML thresholds filter multi-week July burst & isolated daily spikes without creating a 0-trough", () => {
+    const cfg = loadProfileConfig("data/profile.yml");
+    const raw: RawContributionsFile = {
+      owner: "StrayDragon",
+      source: "fixture",
+      window: {
+        from: "2026-07-05",
+        to: "2026-07-25",
+        timezone: "Asia/Shanghai",
+        weekStart: "sunday",
+      },
+      days: [
+        // Week 1 (2026-07-05..07-11): raw 1228, 3 spike days (>200) + 4 normal days = 484 remaining
+        { date: "2026-07-05", count: 26, weekday: 0 },
+        { date: "2026-07-06", count: 100, weekday: 1 },
+        { date: "2026-07-07", count: 180, weekday: 2 },
+        { date: "2026-07-08", count: 178, weekday: 3 },
+        { date: "2026-07-09", count: 238, weekday: 4 },
+        { date: "2026-07-10", count: 280, weekday: 5 },
+        { date: "2026-07-11", count: 226, weekday: 6 },
+        // Week 2 (2026-07-12..07-18): raw 1613, 5 spike days (>200) + 2 normal days = 358 remaining
+        { date: "2026-07-12", count: 183, weekday: 0 },
+        { date: "2026-07-13", count: 203, weekday: 1 },
+        { date: "2026-07-14", count: 247, weekday: 2 },
+        { date: "2026-07-15", count: 175, weekday: 3 },
+        { date: "2026-07-16", count: 331, weekday: 4 },
+        { date: "2026-07-17", count: 209, weekday: 5 },
+        { date: "2026-07-18", count: 265, weekday: 6 },
+        // Week 3 (2026-07-19..07-25): raw 1543, 4 spike days (>200) + 3 normal days = 256 remaining
+        { date: "2026-07-19", count: 368, weekday: 0 },
+        { date: "2026-07-20", count: 252, weekday: 1 },
+        { date: "2026-07-21", count: 436, weekday: 2 },
+        { date: "2026-07-22", count: 77, weekday: 3 },
+        { date: "2026-07-23", count: 178, weekday: 4 },
+        { date: "2026-07-24", count: 231, weekday: 5 },
+        { date: "2026-07-25", count: 1, weekday: 6 },
+      ],
+    };
+
+    const stats = computeContributionStats(raw, cfg.ignore);
+    expect(stats.weeks).toHaveLength(3);
+    expect(stats.weeks[0]?.total).toBe(484);
+    expect(stats.weeks[1]?.total).toBe(358);
+    expect(stats.weeks[2]?.total).toBe(256);
+    expect(stats.peakWeek?.startDate).toBe("2026-07-05");
+    expect(stats.peakWeek?.total).toBe(484);
+    expect(stats.yMax).toBe(500);
   });
 
   test("AC-11: out-of-window date produces warning without failing; all-excluded gives total 0 & minimal yMax", () => {
