@@ -3,8 +3,8 @@
   "source": "graphql",
   "window": {
     "days": 30,
-    "from": "2026-11-26",
-    "to": "2026-12-25",
+    "from": "2026-11-27",
+    "to": "2026-12-26",
     "timezone": "Asia/Shanghai"
   },
   "publicRepos": [
@@ -17,12 +17,12 @@
       "isPrivate": false,
       "visibility": "PUBLIC",
       "isArchived": false,
-      "contributionsCount": 227,
+      "contributionsCount": 223,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
       },
-      "pushedAt": "2026-12-25T12:54:17Z"
+      "pushedAt": "2026-12-25T13:08:34Z"
     },
     {
       "name": "xylitol",
@@ -33,7 +33,7 @@
       "isPrivate": false,
       "visibility": "PUBLIC",
       "isArchived": false,
-      "contributionsCount": 96,
+      "contributionsCount": 95,
       "primaryLanguage": {
         "name": "Rust",
         "color": "#dea584"
@@ -54,7 +54,23 @@
         "name": "TypeScript",
         "color": "#3178c6"
       },
-      "pushedAt": "2026-12-25T13:07:08Z"
+      "pushedAt": "2026-12-25T13:07:46Z"
+    },
+    {
+      "name": "scalim",
+      "nameWithOwner": "StrayDragon/scalim",
+      "owner": "StrayDragon",
+      "url": "https://github.com/StrayDragon/scalim",
+      "description": "{Sca}le + s{lim} = [Scalim] 极致内存节省的数据流编排框架",
+      "isPrivate": false,
+      "visibility": "PUBLIC",
+      "isArchived": false,
+      "contributionsCount": 20,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "pushedAt": "2026-12-25T13:08:00Z"
     },
     {
       "name": "crystalith",
@@ -71,22 +87,6 @@
         "color": "#3178c6"
       },
       "pushedAt": "2026-12-19T13:30:45Z"
-    },
-    {
-      "name": "scalim",
-      "nameWithOwner": "StrayDragon/scalim",
-      "owner": "StrayDragon",
-      "url": "https://github.com/StrayDragon/scalim",
-      "description": "{Sca}le + s{lim} = [Scalim] 极致内存节省的数据流编排框架",
-      "isPrivate": false,
-      "visibility": "PUBLIC",
-      "isArchived": false,
-      "contributionsCount": 19,
-      "primaryLanguage": {
-        "name": "Python",
-        "color": "#3572A5"
-      },
-      "pushedAt": "2026-12-25T13:06:09Z"
     },
     {
       "name": "DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks",
@@ -137,5 +137,5 @@
       "pushedAt": "2026-12-01T09:54:51Z"
     }
   ],
-  "restrictedContributionsCount": 245
+  "restrictedContributionsCount": 243
 }
