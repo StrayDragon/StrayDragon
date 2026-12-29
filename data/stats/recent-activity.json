@@ -2,8 +2,8 @@
   "owner": "StrayDragon",
   "window": {
     "days": 30,
-    "from": "2026-11-29",
-    "to": "2026-12-28",
+    "from": "2026-11-30",
+    "to": "2026-12-29",
     "timezone": "Asia/Shanghai"
   },
   "publicItems": [
@@ -11,7 +11,7 @@
       "repo": "llman-sdd",
       "nameWithOwner": "StrayDragon/llman-sdd",
       "url": "https://github.com/StrayDragon/llman-sdd",
-      "contributionsCount": 179,
+      "contributionsCount": 167,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
