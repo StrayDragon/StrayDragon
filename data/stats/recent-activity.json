@@ -2,8 +2,8 @@
   "owner": "StrayDragon",
   "window": {
     "days": 30,
-    "from": "2026-11-30",
-    "to": "2026-12-29",
+    "from": "2026-12-01",
+    "to": "2026-12-30",
     "timezone": "Asia/Shanghai"
   },
   "publicItems": [
@@ -11,7 +11,7 @@
       "repo": "llman-sdd",
       "nameWithOwner": "StrayDragon/llman-sdd",
       "url": "https://github.com/StrayDragon/llman-sdd",
-      "contributionsCount": 167,
+      "contributionsCount": 162,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -21,10 +21,20 @@
       "repo": "xylitol",
       "nameWithOwner": "StrayDragon/xylitol",
       "url": "https://github.com/StrayDragon/xylitol",
-      "contributionsCount": 89,
+      "contributionsCount": 81,
       "primaryLanguage": {
         "name": "Rust",
         "color": "#dea584"
+      }
+    },
+    {
+      "repo": "crystalith",
+      "nameWithOwner": "StrayDragon/crystalith",
+      "url": "https://github.com/StrayDragon/crystalith",
+      "contributionsCount": 38,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
       }
     },
     {
@@ -35,16 +45,6 @@
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
-      }
-    },
-    {
-      "repo": "scalim",
-      "nameWithOwner": "StrayDragon/scalim",
-      "url": "https://github.com/StrayDragon/scalim",
-      "contributionsCount": 20,
-      "primaryLanguage": {
-        "name": "Python",
-        "color": "#3572A5"
       }
     }
   ],
