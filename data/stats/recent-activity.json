@@ -2,8 +2,8 @@
   "owner": "StrayDragon",
   "window": {
     "days": 30,
-    "from": "2026-12-01",
-    "to": "2026-12-30",
+    "from": "2026-12-02",
+    "to": "2026-12-31",
     "timezone": "Asia/Shanghai"
   },
   "publicItems": [
@@ -11,7 +11,7 @@
       "repo": "llman-sdd",
       "nameWithOwner": "StrayDragon/llman-sdd",
       "url": "https://github.com/StrayDragon/llman-sdd",
-      "contributionsCount": 162,
+      "contributionsCount": 159,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -21,7 +21,7 @@
       "repo": "xylitol",
       "nameWithOwner": "StrayDragon/xylitol",
       "url": "https://github.com/StrayDragon/xylitol",
-      "contributionsCount": 81,
+      "contributionsCount": 74,
       "primaryLanguage": {
         "name": "Rust",
         "color": "#dea584"
@@ -49,7 +49,7 @@
     }
   ],
   "privateItem": {
-    "alias": "暗中打磨中",
+    "alias": "灵感草稿箱",
     "hasPrivateContributions": true
   },
   "warnings": []
