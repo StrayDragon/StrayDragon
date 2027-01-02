@@ -3,8 +3,8 @@
   "source": "graphql",
   "window": {
     "days": 30,
-    "from": "2026-12-03",
-    "to": "2027-01-01",
+    "from": "2026-12-04",
+    "to": "2027-01-02",
     "timezone": "Asia/Shanghai"
   },
   "publicRepos": [
@@ -17,7 +17,7 @@
       "isPrivate": false,
       "visibility": "PUBLIC",
       "isArchived": false,
-      "contributionsCount": 137,
+      "contributionsCount": 117,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -33,7 +33,7 @@
       "isPrivate": false,
       "visibility": "PUBLIC",
       "isArchived": false,
-      "contributionsCount": 74,
+      "contributionsCount": 73,
       "primaryLanguage": {
         "name": "Rust",
         "color": "#dea584"
@@ -70,7 +70,7 @@
         "name": "TypeScript",
         "color": "#3178c6"
       },
-      "pushedAt": "2026-12-31T05:28:47Z"
+      "pushedAt": "2027-01-01T05:49:26Z"
     },
     {
       "name": "scalim",
@@ -105,5 +105,5 @@
       "pushedAt": "2026-12-09T04:56:25Z"
     }
   ],
-  "restrictedContributionsCount": 236
+  "restrictedContributionsCount": 227
 }
